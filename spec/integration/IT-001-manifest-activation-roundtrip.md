@@ -31,9 +31,9 @@ so that the presence of the declared contributions after activation is meaningfu
 
 ## Inputs
 
-This Module's `spec_artifacts_iso/manifest.yaml`, posted unchanged to the
-activation endpoint. The same manifest bytes are posted a second time to exercise
-the idempotency path.
+The parsed contents of this Module's `spec_artifacts_iso/manifest.yaml`, sent
+as JSON to the activation endpoint. The same manifest is posted a second time
+to exercise the idempotency path.
 
 ## Test Procedure
 
@@ -63,3 +63,13 @@ correct attributes; and re-posting the identical manifest produces the same
 |----|----------|
 | IT-001-AC-1 | All success criteria in steps 1-3 hold (activation registers every declared contribution) |
 | IT-001-AC-2 | Re-activation (step 4) produces the same SHA-256 content hash and no row duplication |
+
+## Executable Integration Tests
+
+`tests_integration/test_module_activation.py` exercises FR-001-AC-2 and
+FR-001-AC-3 against a clean deployed service. Set
+`FILAMENT_CORE_BASE_URL` and `FILAMENT_CORE_PLATFORM_OPERATOR_TOKEN`, and ensure
+the service can resolve this module's manifest file references. Missing settings
+fail the integration tests; they are not skipped. AC-4 remains open under
+PLAT-1977 until the service exposes a read path for artifact-type-definition
+rows.
