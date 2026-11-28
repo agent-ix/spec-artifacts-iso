@@ -5,6 +5,7 @@ from __future__ import annotations
 import json
 import os
 import pathlib
+import re
 import urllib.error
 import urllib.request
 
@@ -130,9 +131,12 @@ class TestModuleActivation:
         assert isinstance(first, dict) and isinstance(second, dict)
         first_module = first["module"]
         second_module = second["module"]
+        first_hash = first_module["manifest"].get("_content_hash")
+        second_hash = second_module["manifest"].get("_content_hash")
         assert second["skipped"] is True
         assert second_module["id"] == first_module["id"]
-        assert (
-            second_module["manifest"]["_content_hash"]
-            == first_module["manifest"]["_content_hash"]
+        assert isinstance(first_hash, str) and re.fullmatch(r"[0-9a-f]{64}", first_hash)
+        assert isinstance(second_hash, str) and re.fullmatch(
+            r"[0-9a-f]{64}", second_hash
         )
+        assert second_hash == first_hash

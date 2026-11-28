@@ -47,7 +47,7 @@ TC-055, a Demonstration).
 |----|----------|--------------|
 | FR-001-AC-2 | Activation against clean filament-core succeeds with 200 | Integration Test |
 | FR-001-AC-3 | Re-activation returns no-op (same content hash) | Integration Test |
-| FR-001-AC-4 | Each declared archetype/object_type/artifact_type appears in the corresponding filament-core table after activation | Integration Test |
+| FR-001-AC-4 | Each declared archetype/object_type/artifact_type appears in the corresponding filament-core table after activation | Pending public read path (PLAT-1977) |
 
 ## Dependencies
 
