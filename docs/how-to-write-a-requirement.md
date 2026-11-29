@@ -47,7 +47,7 @@ Frontmatter relationship targets use `ix://org/repo/name`. In body prose (Descri
 quire validate spec/functional/FR-001.md
 ```
 
-Quire checks the requirement structure and warns on relationship types outside the allowed vocabulary. Fix diagnostics before relying on the criterion IDs in tests or reviews.
+Quire checks the requirement structure and warns on relationship types outside the allowed vocabulary. Fix the diagnostics that name your document before relying on the criterion IDs in tests or reviews. A line that names only an installed module, such as `semantic.unused-import`, is about that module and needs no change to your requirement.
 
 ## Result
 
