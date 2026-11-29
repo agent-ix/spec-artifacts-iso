@@ -1,7 +1,6 @@
 ---
 type: how-to
 description: "Write a typed functional requirement and validate its acceptance criteria and links."
-tool_versions: "Quoin 0.38.2; Quire 0.53.5; ISO module v0.28.0; Process module v0.38.0"
 ---
 
 # How to write a requirement
@@ -36,11 +35,11 @@ Keep the `Dependencies` section from the skeleton. List upstream documents there
 
 ```yaml
 relationships:
-  - target: "../usecase/US-001-artifact-import.md"
+  - target: "ix://agent-ix/example/US-001"
     type: satisfies
 ```
 
-Use relative links for artifacts in the same repository. Use an `ix://` target for a document in another repository.
+Frontmatter relationship targets use `ix://org/repo/name`. In body prose (Description, Dependencies), link same-repository artifacts with a relative path such as `[US-001](../usecase/US-001-artifact-import.md)`.
 
 4. From the repository root, validate the requirement with the ISO and Process modules:
 
@@ -50,8 +49,8 @@ quire validate spec/functional/FR-001.md \
   --module "$PROCESS_MODULE"
 ```
 
-Quire checks the requirement structure and the declared relationship types. Fix diagnostics before relying on the criterion IDs in tests or reviews.
+Quire checks the requirement structure and warns on relationship types outside the allowed vocabulary. Fix diagnostics before relying on the criterion IDs in tests or reviews.
 
 ## Result
 
-The requirement passes structural validation, and its relationship resolves to the linked artifact. The acceptance-criteria IDs are ready for test and review references.
+The requirement passes structural validation and its relationship type is in the allowed vocabulary. The acceptance-criteria IDs are ready for test and review references.
