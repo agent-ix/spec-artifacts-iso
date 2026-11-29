@@ -25,9 +25,9 @@ Method` rows — so NFR rows trace to `NFR-001 (metric n)` (SR-003 FND-006).
 
 | Functional Req | Acceptance Criteria | Test Cases | Status |
 |----------------|---------------------|------------|-----------------|
-| FR-001 | FR-001-AC-2 | — | 🚧 Pending (IT-001 needs live clean filament-core-service; `tests_integration/` has no test implementation) |
-| FR-001 | FR-001-AC-3 | — | 🚧 Pending (IT-001 needs live clean filament-core-service; `tests_integration/` has no test implementation) |
-| FR-001 | FR-001-AC-4 | — | 🚧 Pending (IT-001 needs live clean filament-core-service; `tests_integration/` has no test implementation) |
+| FR-001 | FR-001-AC-2 | `test_fr001_ac2_clean_service_accepts_manifest` | 🚧 Live integration test; requires clean service and platform-operator token |
+| FR-001 | FR-001-AC-3 | `test_fr001_ac3_repeat_activation_is_noop_with_same_content_hash` | 🚧 Live integration test; requires clean service and platform-operator token |
+| FR-001 | FR-001-AC-4 | — | 🚧 Pending (PLAT-1977: service exposes no artifact-type-definition read endpoint) |
 | FR-002 | FR-002-AC-1 | TC-005, TC-006, TC-014, TC-015, TC-016 | ✅ Complete |
 | FR-002 | FR-002-AC-2 | TC-013 | ✅ Complete |
 | FR-002 | FR-002-AC-3 | TC-013 | ✅ Complete |

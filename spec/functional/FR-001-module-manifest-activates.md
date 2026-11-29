@@ -30,13 +30,16 @@ The manifest **SHALL** conform to the FR-035 module-manifest schema
 no-op (idempotent by content hash per FR-026-AC-1). This repository ships no copy
 of that schema and states no criterion over it as a document (PLAT-902).
 
-**Conformance to FR-035 is verified nowhere in this repository**, and this
-requirement claims no otherwise. It is observable where the schema is applied, at
-`POST /api/v1/modules/activate` — FR-001-AC-2 through AC-4, every one of which is
-`🚧 Pending` with no test case, so FR-001 now has no covered criterion at all.
-What is executed here is narrower and stands in for none of it: the module and
-its `semantic` block load under quire (FR-006-AC-3, TC-048), and `quoin module
-install` accepts it (FR-006-AC-6, TC-055, a Demonstration).
+**Conformance to FR-035 is verified by the service at activation**, not by a
+schema copy in this repository. The live integration suite exercises AC-2 and
+AC-3 through `POST /api/v1/modules/activate`; it requires a clean deployed
+service and a platform-operator token. AC-4 remains pending under PLAT-1977:
+the service currently has no read endpoint for the artifact-type-definition
+rows contributed during activation, so this repository cannot assert those rows
+through its public API. What the offline suite executes is narrower and stands
+in for none of the live criteria: the module and its `semantic` block load under
+quire (FR-006-AC-3, TC-048), and `quoin module install` accepts it (FR-006-AC-6,
+TC-055, a Demonstration).
 
 ## Acceptance Criteria
 
@@ -44,7 +47,7 @@ install` accepts it (FR-006-AC-6, TC-055, a Demonstration).
 |----|----------|--------------|
 | FR-001-AC-2 | Activation against clean filament-core succeeds with 200 | Integration Test |
 | FR-001-AC-3 | Re-activation returns no-op (same content hash) | Integration Test |
-| FR-001-AC-4 | Each declared archetype/object_type/artifact_type appears in the corresponding filament-core table after activation | Integration Test |
+| FR-001-AC-4 | Each declared archetype/object_type/artifact_type appears in the corresponding filament-core table after activation | Pending public read path (PLAT-1977) |
 
 ## Dependencies
 
