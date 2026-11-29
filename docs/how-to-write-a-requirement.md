@@ -9,7 +9,7 @@ Use a functional requirement to state one system obligation and the acceptance c
 
 ## Steps
 
-1. Run `quoin module ensure-defaults`. Set `ISO_MODULE` and `PROCESS_MODULE` to their installed module directories from `quoin module list`, then copy the ISO module's `FR` skeleton into the repository's functional requirements directory:
+1. Run `quoin module ensure-defaults`. Set `ISO_MODULE` to the installed ISO module directory from `quoin module list`, then copy the ISO module's `FR` skeleton into the repository's functional requirements directory:
 
 ```bash
 mkdir -p spec/functional
@@ -41,12 +41,10 @@ relationships:
 
 Frontmatter relationship targets use `ix://org/repo/name`. In body prose (Description, Dependencies), link same-repository artifacts with a relative path such as `[US-001](../usecase/US-001-artifact-import.md)`.
 
-4. From the repository root, validate the requirement with the ISO and Process modules:
+4. From the repository root, validate the requirement with the installed modules:
 
 ```bash
-quire validate spec/functional/FR-001.md \
-  --module "$ISO_MODULE" \
-  --module "$PROCESS_MODULE"
+quire validate spec/functional/FR-001.md
 ```
 
 Quire checks the requirement structure and warns on relationship types outside the allowed vocabulary. Fix diagnostics before relying on the criterion IDs in tests or reviews.
