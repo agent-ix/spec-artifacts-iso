@@ -130,7 +130,7 @@ make local-publish            # build + publish to local pypi.ix
 | `use-local p=<name>` / `use-upstream p=<name>` | Switch a dep to/from local `pypi.ix` |
 | `local-publish` | Build and publish to local PyPI |
 
-CI runs on `push`, `pull_request`, and `v*.*.*` tags: it runs tests and lint, builds with `poetry build`, and publishes to Artifact Registry via `twine upload -r internal-pypi`. Versioning is dynamic from the Git tag. Required CI config: secret `GCP_SERVICE_ACCOUNT_KEY`; variables `GCP_REGION`, `GCP_PROJECT_NAME`, `GCP_PYPI`.
+CI runs on `push`, `pull_request`, and `v*.*.*` tags: it runs tests and lint, builds with `poetry build`, and publishes to Artifact Registry via `twine upload -r internal-pypi`. Versioning is dynamic from the Git tag. Required CI config: secret `GCP_PYPI_KEY`; variables `GCP_REGION`, `GCP_PROJECT_NAME`, `GCP_PYPI`.
 
 For local install from the cluster PyPI proxy (after `make local-publish`):
 
