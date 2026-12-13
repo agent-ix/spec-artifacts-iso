@@ -38,7 +38,7 @@ jobs:
         shell: bash
         env:
           EXTRA_INDEX_URL: https://${{ vars.GCP_REGION }}-python.pkg.dev/${{ vars.GCP_PROJECT_NAME }}/${{ vars.GCP_PYPI }}/simple/
-          GCP_KEY: ${{ secrets.GCP_SERVICE_ACCOUNT_KEY }}
+          GCP_KEY: ${{ secrets.GCP_PYPI_KEY }}
         run: |
           set -euo pipefail
           poetry config repositories.internal-pypi "$EXTRA_INDEX_URL"
