@@ -17,6 +17,9 @@ jobs:
       github.repository == 'agent-ix/spec-artifacts-iso' &&
       (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository)
     runs-on: ubuntu-24.04
+    env:
+      PIPX_HOME: ${{ runner.temp }}/pipx
+      PIPX_BIN_DIR: ${{ runner.temp }}/pipx/bin
     steps:
       - uses: actions/checkout@v7
 
