@@ -20,6 +20,11 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
+      - name: Configure pipx under runner temp
+        run: |
+          printf 'PIPX_HOME=%s/pipx\nPIPX_BIN_DIR=%s/pipx/bin\n' "$RUNNER_TEMP" "$RUNNER_TEMP" >> "$GITHUB_ENV"
+          printf '%s/pipx/bin\n' "$RUNNER_TEMP" >> "$GITHUB_PATH"
+
       - uses: actions/setup-python@v7
         with:
           python-version: "3.13"
