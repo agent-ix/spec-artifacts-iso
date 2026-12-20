@@ -1,30 +1,27 @@
 #!/usr/bin/env bash
 # NFR-006 (filament-core-service) verification: per-artifact CLI extract
-# p95 ≤ 50 ms. Requires `quire` (from agent-ix/quire-cli) and `hyperfine`
-# in PATH.
+# p95 ≤ 50 ms. Requires `hyperfine` in PATH; uses the Quire CLI pinned in
+# tools/ (`make modules`), or `$QUIRE` when set.
 #
 # Render was removed (FR-002 CR, 2026-06-04): the per-archetype skeletons are
 # the authoring source of truth and quire-rs enforces structure with no render
 # step. The hot path is now `quire extract <doc.md> --module …`, so the bench
 # exercises that against a filled skeleton.
 #
-# Usage: scripts/bench_quire_cli.sh
+# Usage: scripts/bench_quire_cli.sh   (or `make bench`)
 #
 # Reports mean + stddev per archetype via hyperfine; CI gate stays
 # enforced upstream in quire-cli's bench lane, not here.
-#
-# If `quire` is not installed, exit 0 with an informational message so
-# developers without quire-cli can still run unrelated scripts.
 
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 MODULE="$ROOT/spec_artifacts_iso"
+QUIRE="${QUIRE:-$ROOT/tools/node_modules/.bin/quire}"
 
-if ! command -v quire >/dev/null; then
-  echo "quire not on PATH — install via 'cargo install --git https://github.com/agent-ix/quire-cli quire-cli'." >&2
-  echo "Skipping bench (not a hard error; CI gate lives in quire-cli)." >&2
-  exit 0
+if [[ ! -x "$QUIRE" ]]; then
+  echo "$QUIRE not found — run 'make modules' (or set QUIRE)." >&2
+  exit 1
 fi
 
 if ! command -v hyperfine >/dev/null; then
@@ -45,4 +42,4 @@ fi
 # by adding more archetype/document pairs below.
 hyperfine -N --warmup 5 --runs 100 \
   --command-name "quire extract FR" \
-  "quire extract $DOC_FR --module $MODULE"
+  "$QUIRE extract $DOC_FR --module $MODULE"

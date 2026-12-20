@@ -1,0 +1,2 @@
+required 'acceptance_criteria_table' (table_row(under Acceptance Criteria)) is empty [empty]
+'acceptance_criteria_table': table has 0 data row(s) but assert requires at least 1 [assert]

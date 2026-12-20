@@ -1,0 +1,201 @@
+//! What Quire extracts from the corpus: the FR `## Invariants` clauses
+//! (`quire extract --semantic`) and the acceptance-table cells (`quire
+//! extract`).
+//!
+//! - A fenced clause under a `### <clauseId>` heading yields one `ClauseRef`
+//!   naming the fence lines, and its text is carried beside the record, byte
+//!   for byte and unparsed.
+//! - A prose `## Invariants` yields no clause and no diagnostic.
+//! - Each clause defect refuses the extraction with its named code.
+
+mod support;
+
+use std::fs;
+use std::path::Path;
+use std::process::Command;
+
+use serde_json::{Value, json};
+use support::{copy_tree, extract_semantic, fixtures, members, module_args, quire, root, scratch};
+
+const FR: &str = "spec/functional/FR-001-verify-checksums.md";
+
+fn valid() -> std::path::PathBuf {
+    fixtures().join("valid")
+}
+
+/// The fence body under `### <clause>`: its opening and closing lines (1-based)
+/// and the text between them.
+fn fence(text: &str) -> (usize, usize, String) {
+    let lines: Vec<&str> = text.split('\n').collect();
+    let open = lines.iter().position(|l| *l == "```ocl").expect("```ocl");
+    let close = open
+        + 1
+        + lines[open + 1..]
+            .iter()
+            .position(|l| *l == "```")
+            .expect("```");
+    (open + 1, close + 1, lines[open + 1..close].join("\n"))
+}
+
+/// The corpus with `document` in place of FR-001.
+fn with_fr(name: &str, document: &str) -> std::path::PathBuf {
+    let dir = scratch(name);
+    copy_tree(&valid(), &dir);
+    fs::write(dir.join(FR), document).expect("write FR-001");
+    dir
+}
+
+/// `quire extract --semantic` must refuse `FR` in `corpus`; its stderr.
+fn refused(corpus: &Path) -> String {
+    let mut command = Command::new(quire());
+    command
+        .args(["--diagnostics-format", "json", "extract"])
+        .arg(corpus.join(FR))
+        .arg("--semantic")
+        .args(module_args());
+    for (repo, dir) in members() {
+        command
+            .arg("--repo")
+            .arg(format!("{repo}={}", corpus.join(dir).display()));
+    }
+    let output = command.output().expect("run quire extract");
+    assert!(!output.status.success(), "the extraction was not refused");
+    String::from_utf8_lossy(&output.stderr).into_owned()
+}
+
+/// Implements: FR-007-AC-4, FR-007-CON-2 (TC-051).
+#[test]
+fn a_fenced_clause_maps_to_a_clause_ref_with_its_text_beside_it() {
+    let text = fs::read_to_string(valid().join(FR)).expect("FR-001");
+    let (open, close, body) = fence(&text);
+    let semantic = extract_semantic(&valid(), FR);
+    assert_eq!(semantic["package"], json!("agent-ix/spec-artifacts-iso"));
+    assert_eq!(
+        semantic["clauses"],
+        json!([{
+            "language": "ocl",
+            "clauseId": "digest_matches_declared",
+            "sourceSpan": {
+                "sourceIdentity": "ix://agent-ix/example/spec",
+                "path": FR,
+                "startLine": open,
+                "startColumn": 1,
+                "endLine": close,
+                "endColumn": 4,
+            },
+        }])
+    );
+    assert_eq!(
+        semantic["clauseText"],
+        json!({ "digest_matches_declared": body })
+    );
+    assert_eq!(
+        semantic["availability"]["clauses"]["state"],
+        json!("available")
+    );
+    let codes: Vec<&Value> = semantic["diagnostics"]
+        .as_array()
+        .expect("diagnostics")
+        .iter()
+        .map(|d| &d["code"])
+        .collect();
+    assert_eq!(codes, [&json!("semantic.clause-language-unchecked")]);
+}
+
+/// Implements: FR-007-CON-2 (TC-051).
+#[test]
+fn clause_text_is_carried_as_opaque_bytes() {
+    let original =
+        fs::read_to_string(fixtures().join("clauses/one-clause.md")).expect("one-clause.md");
+    let gibberish = original.replacen("context Artifact", "§ not ocl at all (((", 1);
+    assert_ne!(gibberish, original);
+    let baseline = extract_semantic(&with_fr("clause-baseline", &original), FR);
+    let dir = with_fr("clause-gibberish", &gibberish);
+    let mutated = extract_semantic(&dir, FR);
+    assert_eq!(mutated["clauses"], baseline["clauses"]);
+    let carried = mutated["clauseText"]["digest_matches_declared"]
+        .as_str()
+        .expect("clause text");
+    assert!(carried.contains("§ not ocl at all ((("), "{carried}");
+    let _ = fs::remove_dir_all(dir);
+}
+
+/// Implements: FR-007-AC-4 (TC-051).
+#[test]
+fn prose_or_absent_invariants_yield_no_clause() {
+    let prose = extract_semantic(&valid(), "spec/functional/FR-004-prose-invariants.md");
+    let absent_text = fs::read_to_string(fixtures().join("clauses/no-invariants-section.md"))
+        .expect("no-invariants-section.md");
+    let dir = with_fr("no-invariants", &absent_text);
+    let absent = extract_semantic(&dir, FR);
+    for semantic in [prose, absent] {
+        assert!(
+            semantic["clauses"].as_array().is_none_or(Vec::is_empty),
+            "{semantic}"
+        );
+        assert_eq!(semantic["diagnostics"], json!([]), "{semantic}");
+    }
+    let _ = fs::remove_dir_all(dir);
+}
+
+/// Implements: FR-007-AC-4 (TC-051).
+#[test]
+fn each_clause_defect_refuses_the_extraction_with_its_code() {
+    let mut failures = Vec::new();
+    for (fixture, code) in [
+        (
+            "not-an-identifier-heading",
+            "semantic.clause-id-not-identifier",
+        ),
+        ("fence-tagged-tla", "semantic.clause-language-invalid"),
+        ("two-fences-one-heading", "semantic.clause-multiple-bodies"),
+        ("orphan-fence", "semantic.clause-without-id"),
+        (
+            "clause-heading-without-fence",
+            "semantic.clause-missing-body",
+        ),
+        ("repeated-clause-id", "semantic.duplicate-clause-id"),
+    ] {
+        let source = if fixture == "repeated-clause-id" {
+            fixtures()
+                .join("invalid/fr-invariants-repeated-clause-id")
+                .join(FR)
+        } else {
+            fixtures().join(format!("clauses/{fixture}.md"))
+        };
+        let text = fs::read_to_string(&source).expect("clause fixture");
+        let dir = with_fr(fixture, &text);
+        let stderr = refused(&dir);
+        if !stderr.contains(&format!("\"kind\":\"{code}\"")) {
+            failures.push(format!("{fixture}: expected {code}\n{stderr}"));
+        }
+        let _ = fs::remove_dir_all(dir);
+    }
+    assert!(failures.is_empty(), "{}", failures.join("\n"));
+}
+
+/// An escaped pipe stays inside its acceptance cell.
+#[test]
+fn an_escaped_pipe_stays_inside_its_cell() {
+    let output = Command::new(quire())
+        .arg("extract")
+        .arg(valid().join("spec/functional/FR-003-escaped-pipe.md"))
+        .arg("--module")
+        .arg(root().join("spec_artifacts_iso"))
+        .output()
+        .expect("run quire extract");
+    assert!(output.status.success());
+    let parsed: Value = serde_json::from_slice(&output.stdout).expect("JSON");
+    let row = parsed["extraction"]["records"][0]["acceptance_criteria_table"]
+        .as_str()
+        .expect("acceptance row");
+    let cells: Vec<&str> = row.split('\t').collect();
+    assert_eq!(
+        cells,
+        [
+            "FR-003-AC-1",
+            "Given a digest of `a | b`, the artifact is persisted",
+            "Test (TC-001)"
+        ]
+    );
+}

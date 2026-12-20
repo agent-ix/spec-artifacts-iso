@@ -1,0 +1,2 @@
+line 24: [FR] 'constraints_table': id cell 'FR-002-CON-1' does not match pattern
+line 16: duplicate heading 'Description' at level 2 (heading text must be unique per level) [duplicate-heading]

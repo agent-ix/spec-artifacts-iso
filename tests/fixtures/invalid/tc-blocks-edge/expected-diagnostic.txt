@@ -1,0 +1,2 @@
+edge type 'blocks' on 'TC-001'
+[disallowed-edge-type]

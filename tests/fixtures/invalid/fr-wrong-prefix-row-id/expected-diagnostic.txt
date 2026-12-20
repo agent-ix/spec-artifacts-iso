@@ -1,0 +1,2 @@
+line 20: [FR] 'constraints_table': id cell 'FR-002-CON-1' does not match pattern
+[assert]

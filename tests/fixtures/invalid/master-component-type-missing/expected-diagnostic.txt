@@ -1,0 +1,1 @@
+[master-requirements] frontmatter: "component_type" is a required property

@@ -1,0 +1,1 @@
+[US] frontmatter: "software_safety_class_assigned_by" is a required property

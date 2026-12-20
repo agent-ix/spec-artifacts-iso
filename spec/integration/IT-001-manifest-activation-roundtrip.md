@@ -60,10 +60,10 @@ the same SHA-256 content hash.
 
 ## Executable Integration Tests
 
-`tests_integration/test_module_activation.py` exercises FR-001-AC-2 and
-FR-001-AC-3 against a clean deployed service. Set
-`FILAMENT_CORE_BASE_URL` and `FILAMENT_CORE_PLATFORM_OPERATOR_TOKEN`, and ensure
-the service can resolve this module's manifest file references. Missing settings
-fail the integration tests; they are not skipped. FR-001-AC-4 remains pending
+None since 2026-12-20. The Python test that activated the manifest against a
+clean deployed service (`FILAMENT_CORE_BASE_URL`,
+`FILAMENT_CORE_PLATFORM_OPERATOR_TOKEN`) for FR-001-AC-2 and FR-001-AC-3 was
+removed with the module's Python tooling; both criteria are pending until an
+activation test exists outside Python. FR-001-AC-4 remains pending
 under PLAT-1977 until the service exposes a public read path for artifact-type
 definitions.

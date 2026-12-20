@@ -1,0 +1,2 @@
+edge type 'blocks' on 'IT-001'
+[disallowed-edge-type]

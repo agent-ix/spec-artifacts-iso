@@ -1,0 +1,2 @@
+'acceptance_criteria_table': table columns ["ID", "Criterion", "Verification"] do not match asserted columns
+[assert]

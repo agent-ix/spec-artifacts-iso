@@ -1,0 +1,1 @@
+[US] frontmatter: "" is shorter than 1 character (at software_safety_class_rationale)

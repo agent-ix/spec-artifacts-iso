@@ -1,0 +1,1 @@
+table columns ["ID", "Criteria", "Verification Method"] do not match asserted columns ["ID", "Criteria", "Verification"] [assert]
