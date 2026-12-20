@@ -1,0 +1,1 @@
+line 20: [FR] 'acceptance_criteria_table': FR-001-AC-1: table row has 2 cell(s) but the header declares 3 [row-width]

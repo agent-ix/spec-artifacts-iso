@@ -25,8 +25,8 @@ Method` rows — so NFR rows trace to `NFR-001 (metric n)` (SR-003 FND-006).
 
 | Functional Req | Acceptance Criteria | Test Cases | Status |
 |----------------|---------------------|------------|-----------------|
-| FR-001 | FR-001-AC-2 | `test_fr001_ac2_clean_service_accepts_manifest` | 🚧 Live integration test; requires clean service and platform-operator token |
-| FR-001 | FR-001-AC-3 | `test_fr001_ac3_repeat_activation_is_noop_with_same_content_hash` | 🚧 Live integration test; requires clean service and platform-operator token |
+| FR-001 | FR-001-AC-2 | — | 🚧 Pending (the Python live activation test was removed on 2026-12-20; see IT-001) |
+| FR-001 | FR-001-AC-3 | — | 🚧 Pending (the Python live activation test was removed on 2026-12-20; see IT-001) |
 | FR-001 | FR-001-AC-4 | — | 🚧 Pending (PLAT-1977: service exposes no artifact-type-definition read endpoint) |
 | FR-002 | FR-002-AC-1 | TC-005, TC-006, TC-014, TC-015, TC-016 | ✅ Complete |
 | FR-002 | FR-002-AC-2 | TC-013 | ✅ Complete |
@@ -177,6 +177,39 @@ Method` rows — so NFR rows trace to `NFR-001 (metric n)` (SR-003 FND-006).
 | TC-059 | No file in the module or its test support writes a Markdown document, and the reference mapping opens every document read-only — enumerated over the tree, not sampled (FR-007-CON-3) | Static | P2 | FR-007-CON-3 | ✅ |
 | TC-060 | Every emitted object schema declares its properties inline (no `allOf`/`oneOf`/`anyOf`/`$ref` at the object's top level except a nullable scalar's `anyOf`), and the Python `jsonschema` validator accepts every golden record and rejects every TC-045 mutation (FR-005-AC-8) | Unit | P0 | FR-005-AC-8 | ✅ |
 | TC-062 | The sdist/wheel `include` list and the npm `files` list name every shipped payload entry and no TypeSpec toolchain file; a built sdist and a packed npm tarball carry the same payload entry set (FR-005-AC-9) | Integration | P1 | FR-005-AC-9 | ✅ |
+
+## Test Environment
+
+Since 2026-12-20 the tests are Rust (`cargo test`, a test-only Cargo package
+that is never published) and every row that names Quire runs the Quire CLI
+pinned in `tools/package.json` (0.57.0, installed by `make modules`). The
+suite **fails** rather than skips when the CLI is absent. The test names in the
+Test Case Summary above are the removed pytest functions; where each row is
+exercised now:
+
+| Test ID | Now exercised by |
+|---------|------------------|
+| TC-003, TC-004, TC-066, TC-071, TC-077 (schemas) | `tests/contract.rs` over `quire schema` |
+| TC-007 … TC-011 | `tests/contract.rs` `each_skeleton_matches_its_asserted_sections` |
+| TC-012, TC-048, TC-085, TC-077 (skeletons) | `tests/skeletons.rs` (single-document `quire validate --strict`) |
+| TC-016 | `tests/skeletons.rs` `every_skeleton_extracts_a_record` |
+| TC-013, TC-014, TC-015, TC-045 (mapping-layer half), TC-081 … TC-084 | `tests/fixtures/invalid/{fr,str,nfr,us,master}-*` cases; the optional-section and NFR-without-AC positives are in `tests/fixtures/valid/` |
+| TC-017, TC-070, TC-079, TC-080 | `tests/contract.rs` verbs, `*-blocks-edge` invalid cases, and the verbs the valid corpus authors |
+| TC-021, TC-046 | `tests/manifest.rs` (edited copies of the manifest under the Quire CLI) |
+| TC-051 | `tests/records.rs` over `quire extract --semantic`; the repeated-id and unterminated-fence cases are invalid cases |
+| TC-067, TC-068, TC-072, TC-073, TC-075, TC-076 | the valid corpus frontmatter and the `*-criticality-*` and `*-safety-class-*` invalid cases |
+| TC-042, TC-056 | `make schemas-check` (run by `make lint`); no test edits a schema to prove the gate fails |
+| TC-057 | `make verify-offline`, run by the manual CI workflow when dispatched with `offline` |
+
+Not exercised since 2026-12-20, because no Quire command observes them and the
+Python that did was removed: TC-005, TC-006, TC-020, TC-065 (manifest keys
+Quire does not report), TC-039, TC-040, TC-041, TC-043, TC-060 (schema
+inspection), TC-044, TC-052, TC-053, TC-069, TC-074 (the reference mapping and
+`mappings.yaml`), the schema-layer half of TC-045, TC-047, TC-054, TC-058,
+TC-059 (Python write-call enumeration), TC-062 (sdist/wheel parity; the npm
+half is `make pack`), TC-078 (its coverage half needs spec-artifacts-process
+loaded beside this module), and FR-001-AC-2/AC-3 (live activation). Their
+status above is the last one recorded.
 
 ## Demonstration Evidence
 

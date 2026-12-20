@@ -1,0 +1,1 @@
+[FR] frontmatter: "software_safety_class_rationale" is a required property

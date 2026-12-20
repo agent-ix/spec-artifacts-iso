@@ -1,0 +1,1 @@
+[master-requirements] frontmatter: "" does not match "^[a-z][a-z0-9-]*$" (at component_type)

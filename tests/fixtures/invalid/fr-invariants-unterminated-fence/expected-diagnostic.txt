@@ -1,0 +1,2 @@
+required 'acceptance_criteria' (section_body(Acceptance Criteria)) is missing [missing]
+required 'dependencies' (section_body(Dependencies)) is missing [missing]

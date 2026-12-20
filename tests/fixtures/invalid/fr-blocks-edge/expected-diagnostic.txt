@@ -1,0 +1,2 @@
+edge type 'blocks' on 'FR-001'
+[disallowed-edge-type]

@@ -56,9 +56,10 @@ schema: schemas/<Model>.json }`).
   description that contradicts artifact-type exports (agent-ix/quoin#336) — are
   recorded here as upstream's, and are no longer frozen into this repository by
   a byte-identity criterion.
-- The quire wheel the suite runs against: the module's committed
-  dev dependency, resolved from `internal-pypi` (PLAT-974). Every criterion of
-  this requirement, including AC-8, is discharged at that floor, because a
+- The Quire CLI the suite runs against: `@agent-ix/quire-cli` 0.57.0, pinned in
+  `tools/package.json` and installed from public npm by `make modules`
+  (amended 2026-12-20: was the Python `quire` wheel from `internal-pypi`). Every
+  criterion of this requirement, including AC-8, is discharged at that floor, because a
   consumer that ignores the `semantic` block loads the module unchanged
   (CON-1).
 
@@ -134,7 +135,7 @@ schema: schemas/<Model>.json }`).
 
 | ID | Constraint | Type | Validation |
 |----|------------|------|------------|
-| FR-006-CON-1 | The manifest SHALL add no new required key at the manifest root or on any `ArtifactTypeEntry`, so that a consumer that ignores the `semantic` block loads the module as before; the suite carries a legacy-manifest fixture (this manifest with the block and the references removed) that loads under quire. | Compatibility | Test (TC-046) |
+| FR-006-CON-1 | The manifest SHALL add no new required key at the manifest root or on any `ArtifactTypeEntry`, so that a consumer that ignores the `semantic` block loads the module as before; the suite derives a legacy manifest (this manifest with the block and the references removed) and validates every skeleton against it with the Quire CLI. | Compatibility | Test (TC-046) |
 | FR-006-CON-2 | The manifest SHALL carry no inline `data_schema` object on any artifact type; the reference form is the only form. | Integrity | Test (TC-047) |
 
 ## Acceptance Criteria
@@ -143,10 +144,10 @@ schema: schemas/<Model>.json }`).
 |----|----------|--------------|
 | FR-006-AC-1 | The manifest carries a `semantic` block whose key set equals exactly `{contract_version, package, exports, imports, targets, mappings, compatibility_posture, legacy_forms}` with the values of Outputs. | Test (TC-046) |
 | FR-006-AC-2 | For each of the nine exported artifact types, `data_schema.schema` names an existing file under `spec_artifacts_iso/schemas/` per the FR-005 map, and `exports` equals the set of artifact types carrying a reference. | Test (TC-047) |
-| FR-006-AC-3 | `quire.Registry.load_from` over the module's parent directory lists all nine archetypes with the `semantic` block and the nine `data_schema` references present, and `validate_document` passes every skeleton — adding the block breaks no consumer. | Test (TC-048) |
+| FR-006-AC-3 | With the `semantic` block and the nine `data_schema` references present, `quire schema` loads the input contract of all nine archetypes and `quire validate --strict` passes every skeleton — adding the block breaks no consumer (amended 2026-12-20: was `quire.Registry.load_from` and `validate_document` of the Python wheel). | Test (TC-048) |
 | FR-006-AC-6 | `quoin module install path:<module root>` on the published quoin installs the module with no diagnostic, so the block is inert to every quoin a user can install today; the verbatim output is recorded, and the previously installed registry version of this module is restored afterwards. | Demonstration (TC-055) |
 | FR-006-AC-9 | On a quoin carrying FR-070, the same install is refused with `semantic.unknown-export` and `semantic.export-without-schema` for each of the nine exports and no other diagnostic. Discharged by source reading against `src/semantic/manifest.ts` until such a quoin is published; tracked by agent-ix/quoin#336. | Analysis (TC-064) |
-| FR-006-AC-7 | The legacy form of the manifest, derived from it by the test (no `semantic` block, no `data_schema`) is this manifest with exactly those removals, and loads under quire with the same nine archetypes. | Test (TC-046) |
+| FR-006-AC-7 | The legacy form of the manifest, derived from it by the test (no `semantic` block, no `data_schema`) is this manifest with exactly those removals, and under which the Quire CLI validates all nine skeletons. | Test (TC-046) |
 
 ## Dependencies
 

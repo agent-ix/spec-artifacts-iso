@@ -3,7 +3,7 @@ type: master-requirements
 name: spec-artifacts-iso
 org: agent-ix
 component_type: filament-module
-implementation_language: python
+implementation_language: typespec
 tags:
   - spec
   - iso
@@ -41,9 +41,12 @@ and no render step.
 - The `semantic` block of `spec_artifacts_iso/manifest.yaml` and the
   per-archetype `data_schema: { schema }` references that bind each
   artifact type to its schema.
-- `spec_artifacts_iso/mappings.yaml`, the golden records at
-  `spec_artifacts_iso/examples/<type>.record.json`, and the Python reference
-  mapping the test suite uses to build a record from an authored document.
+- `spec_artifacts_iso/mappings.yaml` and the golden records at
+  `spec_artifacts_iso/examples/<type>.record.json`, published as data. The
+  Python reference mapping that built and checked them was removed with the
+  module's Python tooling on 2026-12-20 (FR-007).
+- The test-only Cargo package and the fixture corpus under `tests/fixtures/`,
+  which run the Quire CLI pinned in `tools/package.json`. Neither ships.
 
 ### Out of Scope
 
@@ -75,8 +78,9 @@ and no render step.
   quire's `validate_document` validates a *declaration* record
   (`{fields, clauses, operations}`) on the `object:` axis only and never reaches
   an artifact-type record. That is engine work owned by agent-ix/quire-rs
-  (agent-ix/quire-rs#393); until it lands, this Module's own test suite is the
-  record oracle.
+  (agent-ix/quire-rs#393). Until it lands nothing in this repository builds
+  an artifact-type record: the Python reference mapping that did so in the
+  test suite was removed on 2026-12-20.
 - Amending the quoin FR-070 contract so `semantic.exports` admits artifact types
   and not only `object_types` names. Owner: agent-ix/quoin
   (agent-ix/quoin#336); the change is quoin's, not this Module's.

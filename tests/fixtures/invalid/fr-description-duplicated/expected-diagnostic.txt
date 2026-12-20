@@ -1,0 +1,2 @@
+duplicate heading 'Description' at level 2
+[duplicate-heading]

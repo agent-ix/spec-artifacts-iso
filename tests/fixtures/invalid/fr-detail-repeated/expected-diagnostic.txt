@@ -1,0 +1,2 @@
+duplicate heading 'FR-001-AC-1' at level 3
+[duplicate-heading]

@@ -1,0 +1,2 @@
+edge type 'blocks' on 'NFR-001'
+[disallowed-edge-type]

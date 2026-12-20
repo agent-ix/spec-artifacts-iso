@@ -99,7 +99,7 @@
     "invariants": {
       "type": "array",
       "items": {
-        "$ref": "https://schemas.agent-ix.org/semantic-core/0.3.3/ClauseRef.json"
+        "$ref": "https://schemas.agent-ix.org/semantic-core/0.4.5/ClauseRef.json"
       },
       "minItems": 1,
       "description": "Formal clauses from an optional `## Invariants` section (`ocl-clause` mapping); clause text is carried beside the record, never parsed."

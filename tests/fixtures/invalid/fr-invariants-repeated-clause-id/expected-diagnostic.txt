@@ -1,0 +1,2 @@
+duplicate heading 'digest_matches_declared' at level 3
+[duplicate-heading]

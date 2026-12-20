@@ -101,39 +101,59 @@ See https://github.com/agent-ix/quire-cli#usage-instructions.
   `spec.md` (master-requirements), where `depends_on:` is the repo-level
   dependency manifest.
 
+## Contract assets
+
+- `spec_artifacts_iso/semantic/main.tsp` is the only definition of the semantic
+  data models, one per exported artifact type. It builds on
+  `@agent-ix/semantic-core` and is its own npm project (`package.json`,
+  committed `package-lock.json`, `tspconfig.yaml`, `scripts/generate.mjs`).
+- `spec_artifacts_iso/schemas/<Model>.json` are the JSON Schemas the official
+  `@typespec/json-schema` emitter writes from it (`make schemas`). Never edit
+  them by hand; `make schemas-check` fails when they drift from the source. The
+  `*-frontmatter.schema.json` files beside them are written by hand.
+- `spec_artifacts_iso/manifest.yaml` is written by hand: the archetypes and
+  their extraction locators, the edge and role vocabulary, the `semantic`
+  block and the `data_schema` references.
+- `spec_artifacts_iso/skeletons/` holds one authoring skeleton per archetype.
+- `spec_artifacts_iso/mappings.yaml` (with `mappings.schema.json`) declares how
+  a document fills each record field, and `examples/<type>.record.json` holds
+  one golden record per skeleton. Both are published data; nothing in this
+  repository builds a record from Markdown.
+
+The npm package carries exactly these, plus `semantic/main.tsp`; no test or
+build tooling ships.
+
 ## Development
 
-This is a flat-layout Python 3.13+ package (`spec_artifacts_iso`, no `src/`) managed with Poetry, built and published via GitHub Actions to Google Artifact Registry (PyPI-compatible). All work goes through the Makefile:
+The tooling is the official TypeSpec compiler for the models and Rust for the
+tests. There is no Python.
 
 ```bash
-make install                  # install dependencies into the Poetry venv
-make test                     # run pytest
-make lint                     # ruff + black --check
-make format                   # auto-format (black + ruff --fix)
-make build                    # build wheel + sdist under dist/
-make update-lock              # update poetry.lock
-make local-publish            # build + publish to local pypi.ix
+make install        # npm ci in spec_artifacts_iso/semantic: TypeSpec compiler, emitter, semantic-core
+make schemas        # emit spec_artifacts_iso/schemas/ from semantic/main.tsp
+make schemas-check  # fail when the committed schemas differ from the source
+make modules        # npm ci in tools/: the pinned Quire CLI
+make test           # cargo test: strict Quire validation of tests/fixtures
+make lint           # schemas-check, cargo fmt --check, clippy
+make verify-offline # schemas-check and test with networking disabled (NFR-001)
+make pack           # npm pack --dry-run
 ```
 
-| Target | Description |
-|:-------|:------------|
-| `install` | Install dependencies in the Poetry venv |
-| `test` | Run tests |
-| `lint` | Run linting (Ruff + Black check) |
-| `format` | Auto-format code (Black + Ruff --fix) |
-| `build` | Build wheel and sdist artifacts |
-| `clean` | Remove all build artifacts |
-| `version` / `info` | Show version / Git info |
-| `update-lock` | Update `poetry.lock` |
-| `add-package p=<name>` | Add a runtime dependency |
-| `add-dev-package p=<name>` | Add a dev dependency |
-| `use-local p=<name>` / `use-upstream p=<name>` | Switch a dep to/from local `pypi.ix` |
-| `local-publish` | Build and publish to local PyPI |
+`cargo test` runs five suites. `corpus` validates the ISO spec tree in
+`tests/fixtures/valid/` (one repository, `agent-ix/example`, named in
+`tests/fixtures/repos.txt`) with `quire validate --okf --strict` and expects no
+findings; each case in `invalid/<case>/` replaces one of those files and must
+raise every diagnostic its `expected-diagnostic.txt` names. `skeletons`
+validates and extracts each shipped skeleton on its own. `contract` holds the
+input contract Quire reads (`quire schema`) against the skeletons.
+`manifest` checks how Quire treats edited copies of the manifest, and
+`records` checks the `## Invariants` clauses `quire extract --semantic` reads.
+The Cargo package is test-only: it is never published and is not in the npm
+package. This module depends on no other module, so `tools/` installs only the
+Quire CLI.
 
-CI runs on `push`, `pull_request`, and `v*.*.*` tags: it runs tests and lint, builds with `poetry build`, and publishes to Artifact Registry via `twine upload -r internal-pypi`. Versioning is dynamic from the Git tag. Required CI config: secret `GCP_PYPI_KEY`; variables `GCP_REGION`, `GCP_PROJECT_NAME`, `GCP_PYPI`.
-
-For local install from the cluster PyPI proxy (after `make local-publish`):
-
-```bash
-pip install --index-url http://pypi.ix/root/dev/+simple/ spec_artifacts_iso
-```
+To add a rule, add the document to `valid/` if it needs one, then one
+`invalid/<case>/` holding only the changed file and the diagnostic it must
+raise. CI (`.github/workflows/ci.yml`) runs the same targets and is
+dispatched manually. `make bench` times `quire extract` over the FR skeleton
+with `hyperfine`.

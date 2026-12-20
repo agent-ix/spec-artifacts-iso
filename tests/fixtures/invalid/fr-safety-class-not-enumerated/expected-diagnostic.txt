@@ -1,0 +1,1 @@
+[FR] frontmatter: "class-9" is not one of "class-1", "class-2" or "class-3" (at software_safety_class)

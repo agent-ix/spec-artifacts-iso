@@ -49,8 +49,9 @@ about those documents, not a form this module admits, and TC-045 pins it.
 
 **Who builds the record.** Nothing in production builds an ISO record from
 Markdown today. This module ships data — schemas, mappings, and golden records
-— and the reference mapping named in Outputs is the test oracle that proves the
-data is coherent. `quire.validate_document` validates a *declaration* record on
+— and, until 2026-12-20, a Python reference mapping in the test support was
+the oracle that proved the data coherent. It was removed with the module's
+Python tooling, and no engine builds these records yet. `quire.validate_document` validates a *declaration* record on
 the `object:` axis and never reaches an artifact-type record (FR-006
 Description); an engine-side extractor for these records is quire-rs work, not
 this module's (agent-ix/quire-rs#393, and see `spec.md` Out of Scope).
@@ -74,13 +75,16 @@ this module's (agent-ix/quire-rs#393, and see `spec.md` Out of Scope).
 ## Outputs
 
 - `spec_artifacts_iso/mappings.yaml` and `spec_artifacts_iso/mappings.schema.json`,
-  both shipped with the module in the sdist, the wheel, and the npm payload.
+  both shipped with the module in the npm payload.
 - One golden record per skeleton at `spec_artifacts_iso/examples/<type>.record.json`,
-  built by the reference mapping and validated against the type's schema, also
-  shipped in all three payloads.
-- A reference mapping implementation in the module's test support (Python),
-  used by the suite to build records from Markdown. It is a test oracle, not
-  module code, and the module ships data only.
+  also shipped in the npm payload. The records were built by the reference
+  mapping before its removal and are kept as published data.
+- Retired (2026-12-20): the reference mapping implementation in the module's
+  test support (Python). Nothing in this repository builds a record from
+  Markdown; the module ships data only, and a consumer builds the record from
+  `mappings.yaml`. Quire extracts the `## Invariants` clauses itself
+  (`quire extract --semantic`), and the clause criteria below are checked
+  against it.
 - The FR skeleton extended with an optional `## Invariants` section showing the
   `ocl-clause` form (`### <clauseId>` followed by one ```` ```ocl ```` fence),
   and the FR archetype's asserts extended with the matching `invariants`
@@ -188,9 +192,9 @@ Round-trip policy:
 
 Golden records:
 
-- The reference mapping SHALL produce, for each skeleton, the record committed
-  under `examples/`, byte-for-byte after canonical JSON serialization (sorted
-  keys, two-space indent, trailing newline).
+- A mapping that follows `mappings.yaml` SHALL produce, for each skeleton, the
+  record committed under `examples/`, byte-for-byte after canonical JSON
+  serialization (sorted keys, two-space indent, trailing newline).
 - Every property of every emitted model SHALL have exactly one entry in
   `mappings.yaml`, and every entry SHALL name a property the model declares.
 - A `table` or `typed-table` mapping's column list SHALL equal the locator's
@@ -201,19 +205,19 @@ Golden records:
 | ID | Constraint | Type | Validation |
 |----|------------|------|------------|
 | FR-007-CON-2 | The mapping SHALL carry clause text under `## Invariants` as opaque bytes; no code in this module tokenizes, typechecks, or evaluates it. | Boundary | Test (TC-051) |
-| FR-007-CON-3 | The mapping SHALL read Markdown and write nothing back; no file in the module derives Markdown from a record. | Boundary | Inspection (TC-059) |
+| FR-007-CON-3 | The mapping SHALL read Markdown and write nothing back; no file in the module derives Markdown from a record. The module ships no code at all since 2026-12-20. | Boundary | Inspection (TC-059) |
 
 ## Acceptance Criteria
 
 | ID | Criteria | Verification |
 |----|----------|--------------|
-| FR-007-AC-1 | `mappings.yaml` validates against `mappings.schema.json`, declares every property of every exported model exactly once, names no undeclared property, uses only the eight mapping kinds the manifest lists, and each `table`/`typed-table` column list equals the locator's `assert.columns`. | Test (TC-052) |
-| FR-007-AC-2 | For each of the nine skeletons the reference mapping produces a record equal to `examples/<type>.record.json` and that record validates against `schemas/<Model>.json`. | Test (TC-044) |
-| FR-007-AC-3 | The FR skeleton's `## Acceptance Criteria` rows map to `AcceptanceCriterion` objects whose `verification` is a plain method cell — `method: Test`/`method: Inspection` with no `annotation` and `testRefs: []`, since a criterion binds to its tests by criterion id, not a cell annotation — and the `## Constraints` row maps to a `Constraint` with `type: Security` and a `validation` of the same `Verification` shape (`method: Integration Test`, no `annotation`, `testRefs: []`). The split still parses an annotated cell (`Test (TC-035, TC-036)` splits into `method: Test`, `annotation: TC-035, TC-036`, `testRefs: [TC-035, TC-036]`) for a caller that still authors one; no skeleton does. | Test (TC-053) |
-| FR-007-AC-4 | The FR skeleton's `## Invariants` clause maps to a `ClauseRef` with `language: ocl` and `clauseId` equal to the `###` heading; with a caller-supplied `sourceIdentity` it also carries a `sourceSpan` whose `startLine`/`endLine` are the fence lines, and without one it carries no `sourceSpan`; the `invariantsText` entry equals the fence body byte-for-byte; a `### not-an-identifier` heading, a ```` ```tla ```` fence, a second fence under one heading, a repeated `clauseId`, and a fence owned by no `###` heading each fail naming the line; a prose `## Invariants` with no fence leaves `invariants` absent and does not fail. | Test (TC-051) |
-| FR-007-AC-6 | A row id with the wrong prefix, a row id repeated in one table, a duplicated level-2 heading, and a `## Story` without the As-a/I-want/So-that grammar each fail the mapping naming the line and yield no record, and all failures present in one document are reported together. An empty `Verification` cell is rejected by the schema instead, naming the JSON path, because FR-005 gives every prose cell `minLength: 1` — the mapping builds the cell faithfully and the model refuses it. | Test (TC-045) |
-| FR-007-AC-7 | `section` and `ocl-clause` properties carry `lossless: true` and `table`, `typed-table`, `list`, `token`, and `frontmatter` properties carry `lossless: false` in `mappings.yaml`; every model records `authority: markdown` and `round_trip: derived`; and every model records the frontmatter keys its mapping drops. | Test (TC-052) |
-| FR-007-AC-8 | For `FR`, `NFR`, `StR` and `US`, `mappings.yaml` maps the `criticality` property with `kind: frontmatter` and `source: {key: criticality}`, `lossless: false`, as it does `qualityAttribute`; a document without the key yields a record without `criticality`. | Test |
+| FR-007-AC-1 | Not exercised since 2026-12-20 (the Python check was removed; no Quire command reads `mappings.yaml`): `mappings.yaml` validates against `mappings.schema.json`, declares every property of every exported model exactly once, names no undeclared property, uses only the eight mapping kinds the manifest lists, and each `table`/`typed-table` column list equals the locator's `assert.columns`. | Test (TC-052) |
+| FR-007-AC-2 | Retired (2026-12-20): the reference mapping was removed with the module's Python tooling, so no test builds a record from a skeleton. The criterion was: for each of the nine skeletons the reference mapping produces a record equal to `examples/<type>.record.json` and that record validates against `schemas/<Model>.json`. | Inspection |
+| FR-007-AC-3 | Not exercised since 2026-12-20 (the reference mapping was removed): the FR skeleton's `## Acceptance Criteria` rows map to `AcceptanceCriterion` objects whose `verification` is a plain method cell — `method: Test`/`method: Inspection` with no `annotation` and `testRefs: []`, since a criterion binds to its tests by criterion id, not a cell annotation — and the `## Constraints` row maps to a `Constraint` with `type: Security` and a `validation` of the same `Verification` shape (`method: Integration Test`, no `annotation`, `testRefs: []`). The split still parses an annotated cell (`Test (TC-035, TC-036)` splits into `method: Test`, `annotation: TC-035, TC-036`, `testRefs: [TC-035, TC-036]`) for a caller that still authors one; no skeleton does. | Test (TC-053) |
+| FR-007-AC-4 | `quire extract --semantic` maps the FR `## Invariants` clause to a `ClauseRef` with `language: ocl`, `clauseId` equal to the `###` heading and a `sourceSpan` whose `startLine`/`endLine` are the fence lines, and carries the fence body byte for byte beside it (`clauseText`); a `### not-an-identifier` heading, a ```` ```tla ```` fence, a second fence under one heading, a repeated `clauseId`, a fence owned by no `###` heading, and a `###` clause heading that owns no fence each refuse the extraction with their `semantic.clause-*` code; a prose `## Invariants` with no fence yields no clause and no diagnostic (amended 2026-12-20: was the Python reference mapping, which also passed over a clause heading without a fence and named lines; Quire refuses that heading and names codes). | Test (TC-051) |
+| FR-007-AC-6 | A row id with the wrong prefix, a duplicated level-2 heading, and a `## Story` without the As-a/I-want/So-that grammar each fail `quire validate --strict` naming the line, and all failures present in one document are reported together (amended 2026-12-20: was the Python reference mapping; Quire reports neither a row id repeated in one table nor an empty `Verification` cell, so those two cases are no longer exercised). | Test (TC-045) |
+| FR-007-AC-7 | Not exercised since 2026-12-20 (the Python check was removed): `section` and `ocl-clause` properties carry `lossless: true` and `table`, `typed-table`, `list`, `token`, and `frontmatter` properties carry `lossless: false` in `mappings.yaml`; every model records `authority: markdown` and `round_trip: derived`; and every model records the frontmatter keys its mapping drops. | Test (TC-052) |
+| FR-007-AC-8 | Not exercised since 2026-12-20 (the reference mapping was removed): for `FR`, `NFR`, `StR` and `US`, `mappings.yaml` maps the `criticality` property with `kind: frontmatter` and `source: {key: criticality}`, `lossless: false`, as it does `qualityAttribute`; a document without the key yields a record without `criticality`. | Test |
 
 ## Dependencies
 

@@ -22,22 +22,20 @@ The emitted bundle SHALL validate and resolve with no network read.
 ## Scope
 
 - Applies to: `make schemas`, `make schemas-check`, and every `$ref` resolution performed by this module's tests.
-- Operational context: a clean clone with `npm ci` in the TypeSpec package and
-  the quire wheel installed; the only network access is the package install
+- Operational context: a clean clone with `npm ci` in the TypeSpec package,
+  the Quire CLI installed by `make modules`, and the Cargo dependencies
+  fetched (`cargo fetch --locked`); the only network access is the package install
   itself.
-- npm-configuration precondition: `@agent-ix/semantic-core` resolves from
-  GitHub Packages (`npm.pkg.github.com`), the registry the `@agent-ix` scope is
-  configured against; the dev-only `npm.ix` mirror is not reachable from CI and
-  is no longer part of this module's resolution path (PLAT-974). The public
-  publish is tracked by agent-ix/filament-core-data#11. The repository carries
-  no `.npmrc` (FR-005-CON-3), so the scope routing is the machine's (or CI
-  job's) npm configuration and not the repository's, and a machine whose npm
-  configuration does not route the scope, or authenticate against GitHub
-  Packages, cannot reproduce the bundle at all.
-- Engine floor: the suite runs against the module's committed `quire`
-  dev dependency, resolved from `internal-pypi` (PLAT-974). The broader engine work that would validate a full
+- npm-configuration precondition: `@agent-ix/semantic-core` 0.4.5 and the
+  Quire CLI resolve from the public npm registry (amended 2026-12-20: was
+  semantic-core 0.3.3 from GitHub Packages, which needed an authenticated scope
+  route; agent-ix/filament-core-data#11 published it publicly). The repository
+  carries no `.npmrc` (FR-005-CON-3).
+- Engine floor: the suite runs against the Quire CLI pinned in
+  `tools/package.json` (amended 2026-12-20: was the `quire` wheel from
+  `internal-pypi`). The broader engine work that would validate a full
   artifact-type record against `data_schema` end to end is in no published
-  wheel, so no engine reproduces that broader record validation offline
+  Quire, so no engine reproduces that broader record validation offline
   today; see agent-ix/quire-rs#393 and agent-ix/quire-rs#388.
 
 ## Rationale
@@ -50,18 +48,20 @@ FR-073-CON-1 boundary quoin and quire both enforce.
 | Metric | Target | Threshold | Method |
 |--------|--------|-----------|--------|
 | Byte differences between two consecutive `make schemas` runs on one tree | 0 files | 0 files | Run `make schemas` twice and `git status --porcelain spec_artifacts_iso/schemas` |
-| Network reads during `make schemas-check` and `make test` | 0 | 0 | Run with the network namespace disabled after `npm ci` and `poetry install`; both exit 0 |
+| Network reads during `make schemas-check` and `make test` | 0 | 0 | Run with the network namespace disabled after `make install modules` and `cargo fetch --locked`; both exit 0 |
 | Wall time of `make schemas-check` | 10 s | 30 s | `time make schemas-check` on the reference machine |
 
 ## Verification
 
-A test regenerates the bundle into a scratch directory and compares every file
-to the committed one. `scripts/verify_offline.sh` first proves that a network
+`make schemas-check` regenerates the bundle into a scratch directory and
+compares every file to the committed one (metric 1; `make lint` runs it).
+`scripts/verify_offline.sh` (`make verify-offline`) first proves that a network
 namespace can be created, then runs `make schemas-check` and `make test` in
 separate network-disabled processes. The verifier fails closed if isolation is
-unavailable or either command fails. The CI workflow invocation remains a
-separately tracked gap; a passing verifier run on an isolated runner is needed
-to discharge metric 2.
+unavailable or either command fails. The manual CI workflow runs it when
+dispatched with `offline` set; a passing run on an isolated runner is needed
+to discharge metric 2. Metric 3 has had no timed test since the Python suite
+was removed on 2026-12-20; it is measured by hand with `time make schemas-check`.
 
 ## Dependencies
 

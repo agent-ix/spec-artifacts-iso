@@ -1,0 +1,2 @@
+required 'acceptance_criteria' (section_body(Acceptance Criteria)) is missing [missing]
+required 'acceptance_criteria_table' (table_row(under Acceptance Criteria)) is missing [missing]

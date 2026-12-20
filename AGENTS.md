@@ -3,14 +3,17 @@
 ## Commands
 
 ```bash
-make test                     # run pytest
-make lint                     # ruff + black check
-make format                   # ruff + black format
-make build                    # build package
-make update-lock              # update poetry.lock
-make add-package p=<name>     # add runtime dependency
-make add-dev-package p=<name> # add dev dependency
-make use-local p=<name>       # switch dep to local pypi.ix
-make use-upstream p=<name>    # switch dep back to upstream
-make local-publish            # publish to pypi.ix (local registry)
+make install        # npm ci in spec_artifacts_iso/semantic: TypeSpec compiler, emitter, semantic-core
+make schemas        # emit spec_artifacts_iso/schemas/ from semantic/main.tsp
+make schemas-check  # fail when the committed schemas differ from the source
+make modules        # npm ci in tools/: the pinned Quire CLI
+make test           # cargo test: strict Quire validation of tests/fixtures
+make lint           # schemas-check, cargo fmt --check, clippy
+make format         # cargo fmt
 ```
+
+Types live only in `spec_artifacts_iso/semantic/main.tsp`; never hand-edit the
+emitted `schemas/<Model>.json`. The manifest, the frontmatter schemas,
+`mappings.yaml` and the skeletons are hand-written. Tests are Rust
+(`tests/*.rs`) over the fixture corpus in `tests/fixtures/`. There is no Python
+in this repository.
