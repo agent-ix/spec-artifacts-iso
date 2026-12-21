@@ -287,8 +287,12 @@ fn fr_external_source_frontmatter_is_optional_closed_and_complete() {
         assert!(
             source["properties"][key]["pattern"]
                 .as_str()
-                .is_some_and(|pattern| pattern.contains("[0-9]{4}-[0-9]{2}-[0-9]{2}T")),
-            "{key} is not constrained to an RFC 3339 timestamp"
+                .is_some_and(|pattern| {
+                    pattern.contains("-02-29")
+                        && pattern.contains("T(?:[01][0-9]|2[0-3])")
+                        && pattern.contains("[0-5][0-9]")
+                }),
+            "{key} is not constrained to a calendar-valid RFC 3339 timestamp"
         );
     }
     assert_eq!(source["properties"]["digest"]["type"], json!("string"));
