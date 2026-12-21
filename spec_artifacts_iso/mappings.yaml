@@ -110,6 +110,10 @@ models:
         kind: frontmatter
         source: {key: software_safety_class_rationale}
         lossless: false
+      externalSource:
+        kind: frontmatter
+        source: {key: external_source}
+        lossless: false
       object:
         kind: frontmatter
         source: {key: object}

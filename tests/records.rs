@@ -14,8 +14,11 @@ use std::fs;
 use std::path::Path;
 use std::process::Command;
 
+use ix_trace_rs::trace;
 use serde_json::{Value, json};
-use support::{copy_tree, extract_semantic, fixtures, members, module_args, quire, root, scratch};
+use support::{
+    copy_tree, extract_semantic, fixtures, members, module_args, quire, root, scratch, validate,
+};
 
 const FR: &str = "spec/functional/FR-001-verify-checksums.md";
 
@@ -43,6 +46,72 @@ fn with_fr(name: &str, document: &str) -> std::path::PathBuf {
     copy_tree(&valid(), &dir);
     fs::write(dir.join(FR), document).expect("write FR-001");
     dir
+}
+
+/// Implements: FR-010-AC-4, FR-010-AC-5.
+#[trace("FR-010-AC-4", "FR-010-AC-5")]
+#[test]
+fn external_source_frontmatter_is_optional_and_schema_checked() {
+    let original = fs::read_to_string(valid().join(FR)).expect("FR-001");
+    let imported = original.replacen(
+        "type: FR\n",
+        concat!(
+            "type: FR\n",
+            "external_source:\n",
+            "  sourceNamespace: https://jama.example.test/project/7\n",
+            "  itemId: ITEM-42\n",
+            "  revision: \"17\"\n",
+            "  lastChanged: \"2026-12-21T10:15:00Z\"\n",
+            "  pulledAt: \"2026-12-21T10:20:00Z\"\n",
+            "  digest: sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\n"
+        ),
+        1,
+    );
+    assert_ne!(imported, original, "the FR type marker must be present");
+    let imported_dir = with_fr("external-source-valid", &imported);
+    let imported_validation = validate(&imported_dir);
+    assert!(
+        imported_validation.success,
+        "valid source metadata was refused: {:?}",
+        imported_validation.lines
+    );
+    let _ = fs::remove_dir_all(imported_dir);
+
+    for (name, invalid, expected_field) in [
+        (
+            "external-source-unknown",
+            imported.replace("itemId: ITEM-42\n", "itemId: ITEM-42\n  unknown: value\n"),
+            "unknown",
+        ),
+        (
+            "external-source-missing-revision",
+            imported.replace("  revision: \"17\"\n", ""),
+            "revision",
+        ),
+        (
+            "external-source-invalid-digest",
+            imported.replace(
+                "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                "sha256:BAD",
+            ),
+            "digest",
+        ),
+        (
+            "external-source-invalid-timestamp",
+            imported.replace("2026-12-21T10:20:00Z", "yesterday"),
+            "pulledAt",
+        ),
+    ] {
+        let invalid_dir = with_fr(name, &invalid);
+        let invalid_validation = validate(&invalid_dir);
+        assert!(!invalid_validation.success, "{name} was accepted");
+        let diagnostic = invalid_validation.lines.join("\n");
+        assert!(
+            diagnostic.contains(expected_field),
+            "{name} diagnostic does not name {expected_field}: {diagnostic}"
+        );
+        let _ = fs::remove_dir_all(invalid_dir);
+    }
 }
 
 /// `quire extract --semantic` must refuse `FR` in `corpus`; its stderr.

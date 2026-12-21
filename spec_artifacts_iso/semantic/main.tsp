@@ -109,6 +109,10 @@ scalar Cardinality extends string;
 @pattern("^sha256:[0-9a-f]{64}$")
 scalar Sha256Digest extends string;
 
+/** RFC 3339 timestamp with an explicit timezone. */
+@pattern("^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\\.[0-9]+)?(Z|[+-][0-9]{2}:[0-9]{2})$")
+scalar Rfc3339Timestamp extends string;
+
 /** A 1-based document line number. */
 @minValue(1)
 scalar LineNumber extends int32;
@@ -169,6 +173,26 @@ model Provenance {
   /** `ix://<org>/<repo>/spec` when the caller supplies it; absent on the `validate_document` surface. */
   sourceIdentity?: SemanticId;
   /** SHA-256 over the document bytes as read. */
+  digest: Sha256Digest;
+}
+
+/**
+ * Immutable source identity and snapshot metadata carried by an imported FR.
+ * `digest` describes the canonical mapped source item, not the local Markdown
+ * bytes recorded in `Provenance.digest`.
+ */
+model ExternalSource {
+  /** Normalized ALM instance and project namespace, or a configured ReqIF namespace. */
+  sourceNamespace: NonEmptyText;
+  /** Native source item id, or the configured ReqIF SpecObject id fallback. */
+  itemId: NonEmptyText;
+  /** Opaque native revision token or the canonical mapped-item digest fallback. */
+  revision: NonEmptyText;
+  /** Native source update timestamp when the source supplies one. */
+  lastChanged?: Rfc3339Timestamp;
+  /** RFC 3339 pull time with an explicit timezone for this mapped source snapshot. */
+  pulledAt: Rfc3339Timestamp;
+  /** Digest of the canonical mapped source item, separate from local provenance. */
   digest: Sha256Digest;
 }
 
@@ -300,6 +324,8 @@ model FR {
   softwareSafetyClassAssignedBy?: NonEmptyText;
   /** That person's reason for the class. */
   softwareSafetyClassRationale?: NonEmptyText;
+  /** ALM source identity and source snapshot; distinct from local document provenance. */
+  externalSource?: ExternalSource;
   object?: ObjectTypeName;
   status?: ArtifactStatus;
   relationships: Relationship[];

@@ -104,6 +104,9 @@ Method` rows — so NFR rows trace to `NFR-001 (metric n)` (SR-003 FND-006).
 | FR-009 | FR-009-AC-12 | TC-077 | ✅ Complete |
 | FR-009 | FR-009-AC-13 | TC-076 | ✅ Complete |
 | FR-009 | FR-009-AC-14 | TC-078 | ✅ Complete |
+| FR-010 | FR-010-AC-1 | TC-086 | 🚧 Pending |
+| FR-010 | FR-010-AC-2, FR-010-AC-3, FR-010-AC-4 | TC-087 | 🚧 Pending |
+| FR-010 | FR-010-AC-5 | TC-088 | 🚧 Pending |
 
 ### Non-Functional Requirement Coverage
 
@@ -171,6 +174,9 @@ Method` rows — so NFR rows trace to `NFR-001 (metric n)` (SR-003 FND-006).
 | TC-083 | A master spec missing its H1 or any canonical H2 section fails with a named `missing` diagnostic and null line; an empty Purpose or References section fails with a named `empty` diagnostic and its source line (`test_fr003_ac6_missing_canonical_structure_has_absence_diagnostic`, `test_fr003_ac6_empty_leaf_section_has_source_line`) | Unit | P0 | FR-003-AC-6 | ✅ |
 | TC-084 | Optional Domain Model and Security Model sections, plus an additional unique section, still validate (`test_fr003_ac7_optional_and_additional_sections_are_accepted`) | Unit | P0 | FR-003-AC-7 | ✅ |
 | TC-085 | Library, service, and React-application component types validate through the one generic master-requirements archetype (`test_fr003_con1_component_types_share_one_generic_master_spec_shape`) | Unit | P0 | FR-003-CON-1 | ✅ |
+| TC-086 | `external_source` is optional, closed and requires its source namespace/item/revision, pull time and digest (`fr_external_source_frontmatter_is_optional_closed_and_complete`) | Unit | P0 | FR-010-AC-1, FR-010-AC-5 | 🚧 Pending |
+| TC-087 | `FR.json` carries the separate optional `ExternalSource` model and `mappings.yaml` maps `external_source` without changing local provenance (`fr_external_source_has_a_separate_semantic_property_and_mapping`) | Unit | P0 | FR-010-AC-2, FR-010-AC-3, FR-010-AC-4 | 🚧 Pending |
+| TC-088 | A complete source object validates while missing revision, unknown field, invalid digest and invalid timestamp are rejected (`external_source_frontmatter_is_optional_and_schema_checked`) | Integration | P1 | FR-010-AC-5 | 🚧 Pending |
 | TC-056 | Two consecutive `make schemas` runs on one tree produce byte-identical bundles for every emitted file (NFR-001 metric 1) | Property | P1 | NFR-001 (metric 1) | ✅ |
 | TC-057 | After dependency installation, `make verify-offline` requires a network namespace, runs `make schemas-check` and `make test` without network access, and propagates failures | Demonstration | P2 | NFR-001 (metric 2) | 🚧 Pending isolated run |
 | TC-058 | `make schemas-check` completes within 30 s on the reference machine (NFR-001 metric 3) | Benchmark | P3 | NFR-001 (metric 3) | ✅ |
@@ -198,6 +204,8 @@ exercised now:
 | TC-021, TC-046 | `tests/manifest.rs` (edited copies of the manifest under the Quire CLI) |
 | TC-051 | `tests/records.rs` over `quire extract --semantic`; the repeated-id and unterminated-fence cases are invalid cases |
 | TC-067, TC-068, TC-072, TC-073, TC-075, TC-076 | the valid corpus frontmatter and the `*-criticality-*` and `*-safety-class-*` invalid cases |
+| TC-086, TC-087 | `tests/contract.rs` over `quire schema FR`, generated TypeSpec schemas, and the declared FR mapping |
+| TC-088 | `tests/records.rs` over `quire validate` on valid and mutated FR frontmatter |
 | TC-042, TC-056 | `make schemas-check` (run by `make lint`); no test edits a schema to prove the gate fails |
 | TC-057 | `make verify-offline` is available through the manual CI workflow with `offline` enabled. The former Python unit checks for namespace refusal and failure propagation were removed. A successful network-isolated run is still required. |
 

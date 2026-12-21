@@ -1,0 +1,42 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.agent-ix.org/agent-ix/spec-artifacts-iso/ExternalSource.json",
+  "type": "object",
+  "properties": {
+    "sourceNamespace": {
+      "$ref": "https://schemas.agent-ix.org/agent-ix/spec-artifacts-iso/NonEmptyText.json",
+      "description": "Normalized ALM instance and project namespace, or a configured ReqIF namespace."
+    },
+    "itemId": {
+      "$ref": "https://schemas.agent-ix.org/agent-ix/spec-artifacts-iso/NonEmptyText.json",
+      "description": "Native source item id, or the configured ReqIF SpecObject id fallback."
+    },
+    "revision": {
+      "$ref": "https://schemas.agent-ix.org/agent-ix/spec-artifacts-iso/NonEmptyText.json",
+      "description": "Opaque native revision token or the canonical mapped-item digest fallback."
+    },
+    "lastChanged": {
+      "$ref": "https://schemas.agent-ix.org/agent-ix/spec-artifacts-iso/Rfc3339Timestamp.json",
+      "description": "Native source update timestamp when the source supplies one."
+    },
+    "pulledAt": {
+      "$ref": "https://schemas.agent-ix.org/agent-ix/spec-artifacts-iso/Rfc3339Timestamp.json",
+      "description": "RFC 3339 pull time with an explicit timezone for this mapped source snapshot."
+    },
+    "digest": {
+      "$ref": "https://schemas.agent-ix.org/agent-ix/spec-artifacts-iso/Sha256Digest.json",
+      "description": "Digest of the canonical mapped source item, separate from local provenance."
+    }
+  },
+  "required": [
+    "sourceNamespace",
+    "itemId",
+    "revision",
+    "pulledAt",
+    "digest"
+  ],
+  "unevaluatedProperties": {
+    "not": {}
+  },
+  "description": "Immutable source identity and snapshot metadata carried by an imported FR.\n`digest` describes the canonical mapped source item, not the local Markdown\nbytes recorded in `Provenance.digest`."
+}

@@ -16,6 +16,7 @@ use std::collections::BTreeSet;
 use std::fs;
 use std::process::Command;
 
+use ix_trace_rs::trace;
 use serde_json::{Value, json};
 use support::{quire, root};
 
@@ -235,6 +236,131 @@ fn criticality_and_safety_class_are_optional_enumerations_with_no_default() {
             "{archetype}"
         );
     }
+}
+
+/// Implements: FR-010-AC-1, FR-010-AC-5.
+#[trace("FR-010-AC-1", "FR-010-AC-5")]
+#[test]
+fn fr_external_source_frontmatter_is_optional_closed_and_complete() {
+    let schema = &contract("FR")["frontmatter_schema"];
+    let required = schema["required"].as_array().expect("required");
+    assert!(!required.contains(&json!("external_source")));
+
+    let source = &schema["properties"]["external_source"];
+    assert_eq!(source["type"], json!("object"));
+    assert_eq!(source["additionalProperties"], json!(false));
+    assert!(
+        source.get("default").is_none(),
+        "external_source has a default"
+    );
+    assert_eq!(
+        source["required"],
+        json!([
+            "sourceNamespace",
+            "itemId",
+            "revision",
+            "pulledAt",
+            "digest"
+        ])
+    );
+    for key in ["sourceNamespace", "itemId", "revision"] {
+        assert_eq!(source["properties"][key]["minLength"], json!(1), "{key}");
+    }
+    for key in ["lastChanged", "pulledAt"] {
+        assert!(
+            source["properties"][key]["pattern"]
+                .as_str()
+                .is_some_and(|pattern| pattern.contains("[0-9]{4}-[0-9]{2}-[0-9]{2}T")),
+            "{key} is not constrained to an RFC 3339 timestamp"
+        );
+    }
+    assert_eq!(
+        source["properties"]["digest"]["$ref"],
+        json!("https://schemas.agent-ix.org/agent-ix/spec-artifacts-iso/Sha256Digest.json")
+    );
+    assert!(source["properties"]["lastChanged"].get("default").is_none());
+}
+
+/// Implements: FR-010-AC-2, FR-010-AC-3, FR-010-AC-4.
+#[trace("FR-010-AC-2", "FR-010-AC-3", "FR-010-AC-4")]
+#[test]
+fn fr_external_source_has_a_separate_semantic_property_and_mapping() {
+    let record: Value = serde_json::from_str(include_str!("../spec_artifacts_iso/schemas/FR.json"))
+        .expect("FR schema JSON");
+    let source = &record["properties"]["externalSource"];
+    assert_eq!(
+        source["$ref"],
+        json!("https://schemas.agent-ix.org/agent-ix/spec-artifacts-iso/ExternalSource.json")
+    );
+    assert!(
+        !record["required"]
+            .as_array()
+            .expect("required")
+            .contains(&json!("externalSource"))
+    );
+    assert!(record["properties"].get("provenance").is_some());
+    assert!(source.get("default").is_none());
+    assert!(
+        record["required"]
+            .as_array()
+            .expect("required")
+            .contains(&json!("provenance"))
+    );
+
+    let external_source: Value = serde_json::from_str(include_str!(
+        "../spec_artifacts_iso/schemas/ExternalSource.json"
+    ))
+    .expect("ExternalSource schema JSON");
+    assert_eq!(
+        external_source["required"],
+        json!([
+            "sourceNamespace",
+            "itemId",
+            "revision",
+            "pulledAt",
+            "digest"
+        ])
+    );
+    assert_eq!(
+        external_source["unevaluatedProperties"],
+        json!({ "not": {} })
+    );
+    for key in ["sourceNamespace", "itemId", "revision"] {
+        assert_eq!(
+            external_source["properties"][key]["$ref"],
+            json!("https://schemas.agent-ix.org/agent-ix/spec-artifacts-iso/NonEmptyText.json"),
+            "{key}"
+        );
+    }
+    assert!(external_source["properties"].get("lastChanged").is_some());
+    let timestamp: Value = serde_json::from_str(include_str!(
+        "../spec_artifacts_iso/schemas/Rfc3339Timestamp.json"
+    ))
+    .expect("RFC 3339 schema JSON");
+    assert!(timestamp["pattern"].as_str().is_some());
+    assert_eq!(
+        external_source["properties"]["pulledAt"]["$ref"],
+        timestamp["$id"]
+    );
+    assert_eq!(
+        external_source["properties"]["digest"]["$ref"],
+        json!("https://schemas.agent-ix.org/agent-ix/spec-artifacts-iso/Sha256Digest.json")
+    );
+
+    let mappings: Value = yaml_serde::from_str(include_str!("../spec_artifacts_iso/mappings.yaml"))
+        .expect("mapping YAML");
+    assert_eq!(
+        mappings["models"]["FR"]["properties"]["externalSource"],
+        json!({
+            "kind": "frontmatter",
+            "source": { "key": "external_source" },
+            "lossless": false
+        })
+    );
+    assert_eq!(
+        mappings["models"]["FR"]["properties"]["provenance"]["kind"],
+        json!("provenance")
+    );
 }
 
 /// Implements: FR-004-AC-1, FR-004-AC-7, FR-004-AC-8, FR-004-AC-9
