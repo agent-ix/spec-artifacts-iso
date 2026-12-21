@@ -25,9 +25,11 @@ activation, then posts this Module's `manifest.yaml` twice to
 A clean filament-core-service instance is running and reachable (the kind dev
 cluster, or a freshly deployed instance) with no prior activation of this Module,
 so the activation and re-activation results can be observed.
-Use an isolated test instance. Stage the ISO module from this checkout beneath
-the service's configured module source base so it can resolve the manifest's
-file-backed schema references. Supply an operator token for that instance.
+Use an isolated test instance. Stage the contents of this checkout's
+`spec_artifacts_iso/` directory under
+`<FILAMENT_MODULE_SOURCE_BASE>/spec-artifacts-iso/` on the service. The staged
+`manifest.yaml` and its referenced files must share this root so the service
+can resolve relative schema paths. Supply an operator token for that instance.
 
 ## Inputs
 

@@ -3,6 +3,7 @@
 
 use std::{env, net::IpAddr, time::Duration};
 
+use ix_trace_rs::trace;
 use serde_json::Value;
 use ureq::http::{HeaderValue, StatusCode, Uri};
 
@@ -13,7 +14,7 @@ const MANIFEST: &str = include_str!("../spec_artifacts_iso/manifest.yaml");
 const BASE_URL_ENV: &str = "FILAMENT_CORE_BASE_URL";
 const TOKEN_ENV: &str = "FILAMENT_CORE_PLATFORM_OPERATOR_TOKEN";
 
-/// Implements: FR-001-AC-2, FR-001-AC-3 (IT-001).
+#[trace("FR-001-AC-2", "FR-001-AC-3")]
 #[test]
 #[ignore = "requires a clean isolated Filament Core service and its operator token"]
 fn clean_service_activation_is_idempotent() -> Result<(), String> {
@@ -71,6 +72,9 @@ fn required_env(name: &str) -> Result<String, String> {
 
 fn service_origin(input: &str) -> Result<&str, &'static str> {
     let invalid = "FILAMENT_CORE_BASE_URL must be an HTTP or HTTPS service origin";
+    if input.contains('#') {
+        return Err(invalid);
+    }
     let uri: Uri = input.parse().map_err(|_| invalid)?;
     let authority = uri.authority().ok_or(invalid)?;
     if uri.path() != "/" || uri.query().is_some() || authority.as_str().contains('@') {
@@ -161,6 +165,8 @@ fn service_origin_requires_tls_or_numeric_loopback() {
         "ftp://127.0.0.1",
         "https://test-service.example/api",
         "https://test-service.example/?q=1",
+        "https://test-service.example#fragment",
+        "http://127.0.0.1:8000/#",
         "https://user@test-service.example",
     ] {
         assert!(service_origin(origin).is_err(), "{origin}");
