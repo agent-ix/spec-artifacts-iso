@@ -24,3 +24,9 @@ comparing the SHA-256 digest of a 10 MiB artifact.
 
 A benchmark imports 10 MiB artifacts with and without digest verification and
 compares the p95 latencies.
+
+## Acceptance Criteria
+
+| ID | Criteria | Verification |
+|----|----------|--------------|
+| NFR-002-AC-1 | Digest verification adds no more than 5 ms at p95 to a 10 MiB artifact import. | Load Benchmark |

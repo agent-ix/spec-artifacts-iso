@@ -16,7 +16,7 @@ help:
 	@echo "make install        - npm ci in $(SEMANTIC_DIR): the pinned TypeSpec compiler, emitter and semantic-core"
 	@echo "make schemas        - emit spec_artifacts_iso/schemas/ from $(SEMANTIC_DIR)/main.tsp"
 	@echo "make schemas-check  - fail when the committed schemas differ from the source"
-	@echo "make modules        - install the pinned Quire CLI into tools/"
+	@echo "make modules        - install the pinned Quire CLI and security provider module into tools/"
 	@echo "make test           - cargo test: strict Quire validation of the fixture corpus"
 	@echo "make lint           - schemas-check, cargo fmt --check and clippy"
 	@echo "make format         - cargo fmt"

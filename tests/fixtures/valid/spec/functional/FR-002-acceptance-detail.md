@@ -17,8 +17,8 @@ persisting it.
 
 | ID | Criteria | Verification |
 |----|----------|--------------|
-| FR-002-AC-1 | Given a matching digest, the artifact is persisted | Test (TC-001) |
-| FR-002-AC-2 | Given a mismatched digest, the import is rejected | Test (TC-002) |
+| FR-002-AC-1 | Given a matching digest, the artifact is persisted | Test |
+| FR-002-AC-2 | Given a mismatched digest, the import is rejected | Test (TC-001) |
 
 ### FR-002-AC-1
 

@@ -55,6 +55,10 @@
       "$ref": "https://schemas.agent-ix.org/agent-ix/spec-artifacts-iso/NonEmptyText.json",
       "description": "That person's reason for the class."
     },
+    "externalSource": {
+      "$ref": "https://schemas.agent-ix.org/agent-ix/spec-artifacts-iso/ExternalSource.json",
+      "description": "ALM source identity and source snapshot; distinct from local document provenance."
+    },
     "object": {
       "$ref": "https://schemas.agent-ix.org/agent-ix/spec-artifacts-iso/ObjectTypeName.json"
     },

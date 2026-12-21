@@ -16,8 +16,9 @@ use std::collections::BTreeSet;
 use std::fs;
 use std::process::Command;
 
+use ix_trace_rs::trace;
 use serde_json::{Value, json};
-use support::{quire, root};
+use support::{copy_tree, quire, root, scratch};
 
 const CATEGORIES: [&str; 7] = [
     "structural",
@@ -44,11 +45,28 @@ const SKELETON: [(&str, &str); 9] = [
 const PLACEHOLDERS: [&str; 6] = ["todo", "tbd", "{{", "}}", "placeholder", "none specified"];
 
 fn contract(archetype: &str) -> Value {
+    let module = root().join("spec_artifacts_iso");
+    let test_name = std::thread::current()
+        .name()
+        .unwrap_or("contract")
+        .replace([':', '/', ' '], "-");
+    let dir =
+        scratch(&format!("schema-contract-{test_name}-{archetype}")).join("spec_artifacts_iso");
+    for subdir in ["schemas", "skeletons"] {
+        copy_tree(&module.join(subdir), &dir.join(subdir));
+    }
+    let manifest = fs::read_to_string(module.join("manifest.yaml")).expect("module manifest");
+    // `quire schema` accepts exactly one module root. Remove the cross-module
+    // SOUP verb only in this schema-extraction copy; a separate integration
+    // test loads both real roots and verifies the provider's edge type.
+    let isolated = manifest.replace("  - soup_requirement_for\n", "");
+    fs::write(dir.join("manifest.yaml"), isolated).expect("write isolated manifest");
     let output = Command::new(quire())
         .args(["schema", archetype, "--module"])
-        .arg(root().join("spec_artifacts_iso"))
+        .arg(&dir)
         .output()
         .unwrap_or_else(|e| panic!("{}: {e}; run `make modules`", quire().display()));
+    let _ = fs::remove_dir_all(dir.parent().expect("scratch parent"));
     assert!(
         output.status.success(),
         "quire schema {archetype}: {}",
@@ -237,8 +255,137 @@ fn criticality_and_safety_class_are_optional_enumerations_with_no_default() {
     }
 }
 
-/// Implements: FR-004-AC-1, FR-004-AC-7, FR-004-AC-8, FR-004-AC-9
-/// (TC-017, TC-070, TC-079, TC-080).
+/// Implements: FR-010-AC-1, FR-010-AC-5.
+#[trace("FR-010-AC-1", "FR-010-AC-5")]
+#[test]
+fn fr_external_source_frontmatter_is_optional_closed_and_complete() {
+    let schema = &contract("FR")["frontmatter_schema"];
+    let required = schema["required"].as_array().expect("required");
+    assert!(!required.contains(&json!("external_source")));
+
+    let source = &schema["properties"]["external_source"];
+    assert_eq!(source["type"], json!("object"));
+    assert_eq!(source["additionalProperties"], json!(false));
+    assert!(
+        source.get("default").is_none(),
+        "external_source has a default"
+    );
+    assert_eq!(
+        source["required"],
+        json!([
+            "sourceNamespace",
+            "itemId",
+            "revision",
+            "pulledAt",
+            "digest"
+        ])
+    );
+    for key in ["sourceNamespace", "itemId", "revision"] {
+        assert_eq!(source["properties"][key]["minLength"], json!(1), "{key}");
+    }
+    for key in ["lastChanged", "pulledAt"] {
+        assert!(
+            source["properties"][key]["pattern"]
+                .as_str()
+                .is_some_and(|pattern| {
+                    pattern.contains("-02-29")
+                        && pattern.contains("T(?:[01][0-9]|2[0-3])")
+                        && pattern.contains("[0-5][0-9]")
+                }),
+            "{key} is not constrained to a calendar-valid RFC 3339 timestamp"
+        );
+    }
+    assert_eq!(source["properties"]["digest"]["type"], json!("string"));
+    assert_eq!(
+        source["properties"]["digest"]["pattern"],
+        json!("^sha256:[0-9a-f]{64}$")
+    );
+    assert!(source["properties"]["lastChanged"].get("default").is_none());
+}
+
+/// Implements: FR-010-AC-2, FR-010-AC-3.
+#[trace("FR-010-AC-2", "FR-010-AC-3")]
+#[test]
+fn fr_external_source_has_a_separate_semantic_property_and_mapping() {
+    let record: Value = serde_json::from_str(include_str!("../spec_artifacts_iso/schemas/FR.json"))
+        .expect("FR schema JSON");
+    let source = &record["properties"]["externalSource"];
+    assert_eq!(
+        source["$ref"],
+        json!("https://schemas.agent-ix.org/agent-ix/spec-artifacts-iso/ExternalSource.json")
+    );
+    assert!(
+        !record["required"]
+            .as_array()
+            .expect("required")
+            .contains(&json!("externalSource"))
+    );
+    assert!(record["properties"].get("provenance").is_some());
+    assert!(source.get("default").is_none());
+    assert!(
+        record["required"]
+            .as_array()
+            .expect("required")
+            .contains(&json!("provenance"))
+    );
+
+    let external_source: Value = serde_json::from_str(include_str!(
+        "../spec_artifacts_iso/schemas/ExternalSource.json"
+    ))
+    .expect("ExternalSource schema JSON");
+    assert_eq!(
+        external_source["required"],
+        json!([
+            "sourceNamespace",
+            "itemId",
+            "revision",
+            "pulledAt",
+            "digest"
+        ])
+    );
+    assert_eq!(
+        external_source["unevaluatedProperties"],
+        json!({ "not": {} })
+    );
+    for key in ["sourceNamespace", "itemId", "revision"] {
+        assert_eq!(
+            external_source["properties"][key]["$ref"],
+            json!("https://schemas.agent-ix.org/agent-ix/spec-artifacts-iso/NonEmptyText.json"),
+            "{key}"
+        );
+    }
+    assert!(external_source["properties"].get("lastChanged").is_some());
+    let timestamp: Value = serde_json::from_str(include_str!(
+        "../spec_artifacts_iso/schemas/Rfc3339Timestamp.json"
+    ))
+    .expect("RFC 3339 schema JSON");
+    assert!(timestamp["pattern"].as_str().is_some());
+    assert_eq!(
+        external_source["properties"]["pulledAt"]["$ref"],
+        timestamp["$id"]
+    );
+    assert_eq!(
+        external_source["properties"]["digest"]["$ref"],
+        json!("https://schemas.agent-ix.org/agent-ix/spec-artifacts-iso/Sha256Digest.json")
+    );
+
+    let mappings: Value = yaml_serde::from_str(include_str!("../spec_artifacts_iso/mappings.yaml"))
+        .expect("mapping YAML");
+    assert_eq!(
+        mappings["models"]["FR"]["properties"]["externalSource"],
+        json!({
+            "kind": "frontmatter",
+            "source": { "key": "external_source" },
+            "lossless": false
+        })
+    );
+    assert_eq!(
+        mappings["models"]["FR"]["properties"]["provenance"]["kind"],
+        json!("provenance")
+    );
+}
+
+/// Implements: FR-004-AC-1, FR-004-AC-7, FR-004-AC-8 (TC-017, TC-070, TC-079).
 #[test]
 fn every_declared_verb_has_a_description_and_a_known_category() {
     let mut offered = std::collections::BTreeMap::new();
@@ -277,8 +424,31 @@ fn every_declared_verb_has_a_description_and_a_known_category() {
         assert!(offers(archetype, "verifies_effectiveness"), "{archetype}");
         assert!(!offers(archetype, "blocks"), "{archetype}");
     }
+    let manifest: Value = yaml_serde::from_str(include_str!("../spec_artifacts_iso/manifest.yaml"))
+        .expect("module manifest YAML");
+    assert!(
+        manifest["depends_on"]
+            .as_array()
+            .is_none_or(|dependencies| dependencies
+                .iter()
+                .all(|dependency| dependency["name"] != json!("spec-objects-security"))),
+        "the security provider already depends on ISO; the reverse edge would cycle"
+    );
+    assert!(manifest["edge_types"].get("soup_requirement_for").is_none());
+    assert!(manifest["edge_types"].get("has_soup_requirement").is_none());
+    let artifact_types = manifest["artifact_types"]
+        .as_array()
+        .expect("artifact types");
     for archetype in ["FR", "NFR"] {
-        assert!(offers(archetype, "soup_requirement_for"), "{archetype}");
+        let artifact = artifact_types
+            .iter()
+            .find(|artifact| artifact["name"] == json!(archetype))
+            .expect("FR/NFR artifact");
+        let links = artifact["allowed_links"].as_array().expect("allowed links");
+        assert!(
+            links.contains(&json!("soup_requirement_for")),
+            "{archetype}"
+        );
     }
 }
 

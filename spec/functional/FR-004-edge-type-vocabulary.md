@@ -112,13 +112,15 @@ statement that authors it draws an advisory `disallowed-edge-type` finding altho
 the edge. The inverse `has_soup_requirement` is not listed: an inverse label a loaded module declares is allowed on every
 archetype (quire-rs FR-041-AC-2, as the Inverses section above states).
 
-Listing a verb that this vocabulary does not declare has a cost, accepted because the security module and this one are
-default modules released together: whenever `soup_requirement_for` is in no loaded vocabulary (this module loaded without
-spec-objects-security, or with a security version that predates its declaration) every load prints the advisory
+Listing a verb that this vocabulary does not declare has a cost, accepted because `spec-objects-security` is the sole
+owner of the verb. If that provider is not loaded or predates its declaration, every load prints the advisory
 `UnknownEdgeType` for it, once per archetype, whether or not a document uses the verb. The advisory leaves the exit status
 unchanged and goes away when a module that declares the verb is loaded.
 
-The `FR` and `NFR` archetypes SHALL allow `soup_requirement_for` in `allowed_links`, and the vocabulary SHALL NOT declare it or `has_soup_requirement` in `edge_types`.
+The `FR` and `NFR` archetypes SHALL allow `soup_requirement_for` in `allowed_links`, and this vocabulary SHALL NOT
+declare it or `has_soup_requirement` in `edge_types`. The module manifest SHALL NOT declare `spec-objects-security` as a
+dependency because that provider already depends on this module; a consumer that uses the SOUP verb SHALL load the
+provider as a separate module root.
 
 ### Unknown verbs are advisory
 
