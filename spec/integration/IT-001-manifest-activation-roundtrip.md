@@ -25,6 +25,9 @@ activation, then posts this Module's `manifest.yaml` twice to
 A clean filament-core-service instance is running and reachable (the kind dev
 cluster, or a freshly deployed instance) with no prior activation of this Module,
 so the activation and re-activation results can be observed.
+Use an isolated test instance. Stage the ISO module from this checkout beneath
+the service's configured module source base so it can resolve the manifest's
+file-backed schema references. Supply an operator token for that instance.
 
 ## Inputs
 
@@ -60,10 +63,19 @@ the same SHA-256 content hash.
 
 ## Executable Integration Tests
 
-None since 2026-12-20. The Python test that activated the manifest against a
-clean deployed service (`FILAMENT_CORE_BASE_URL`,
-`FILAMENT_CORE_PLATFORM_OPERATOR_TOKEN`) for FR-001-AC-2 and FR-001-AC-3 was
-removed with the module's Python tooling; both criteria are pending until an
-activation test exists outside Python. FR-001-AC-4 remains pending
-under PLAT-1977 until the service exposes a public read path for artifact-type
-definitions.
+The Rust test in `tests/activation_live.rs` checks FR-001-AC-2 and FR-001-AC-3.
+Set `FILAMENT_CORE_BASE_URL` to the service origin and supply
+`FILAMENT_CORE_PLATFORM_OPERATOR_TOKEN` through the test process environment.
+HTTP is allowed for numeric loopback addresses. Use HTTPS for other hosts.
+The test fails when either setting is missing.
+
+```sh
+ix-build run --ticket PLAT-1977 --class point -- \
+  cargo test --locked -j 4 --test activation_live -- \
+  clean_service_activation_is_idempotent --exact --ignored --test-threads=4
+```
+
+The live test requires explicit selection. It changes the test service by
+activating the module. Retain the test result, service revision and ISO source
+revision. Both criteria remain pending a successful live run. FR-001-AC-4
+requires a public read path for contributed artifact-type definitions.
