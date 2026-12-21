@@ -69,7 +69,7 @@ fn required_env(name: &str) -> Result<String, String> {
         .ok_or_else(|| format!("IT-001 requires {name} for the clean test instance"))
 }
 
-fn service_origin(input: &str) -> Result<String, &'static str> {
+fn service_origin(input: &str) -> Result<&str, &'static str> {
     let invalid = "FILAMENT_CORE_BASE_URL must be an HTTP or HTTPS service origin";
     let uri: Uri = input.parse().map_err(|_| invalid)?;
     let authority = uri.authority().ok_or(invalid)?;
@@ -89,7 +89,7 @@ fn service_origin(input: &str) -> Result<String, &'static str> {
     {
         return Err("Plaintext activation requires a numeric loopback address");
     }
-    Ok(input.trim_end_matches('/').to_owned())
+    Ok(input.trim_end_matches('/'))
 }
 
 fn roundtrip(
