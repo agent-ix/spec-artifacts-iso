@@ -25,8 +25,8 @@ Method` rows — so NFR rows trace to `NFR-001 (metric n)` (SR-003 FND-006).
 
 | Functional Req | Acceptance Criteria | Test Cases | Status |
 |----------------|---------------------|------------|-----------------|
-| FR-001 | FR-001-AC-2 | — | 🚧 Pending (the Python live activation test was removed on 2026-12-20; see IT-001) |
-| FR-001 | FR-001-AC-3 | — | 🚧 Pending (the Python live activation test was removed on 2026-12-20; see IT-001) |
+| FR-001 | FR-001-AC-2 | IT-001 | 🚧 Pending (successful live activation run) |
+| FR-001 | FR-001-AC-3 | IT-001 | 🚧 Pending (successful live activation run) |
 | FR-001 | FR-001-AC-4 | — | 🚧 Pending (PLAT-1977: service exposes no artifact-type-definition read endpoint) |
 | FR-002 | FR-002-AC-1 | TC-005, TC-006, TC-014, TC-015, TC-016 | ✅ Complete |
 | FR-002 | FR-002-AC-2 | TC-013 | ✅ Complete |

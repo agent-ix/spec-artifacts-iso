@@ -62,9 +62,9 @@ and no render step.
   activating against the service that applies the schema.
 - Applying the FR-035 schema to this Module's own manifest as a document, for
   the same reason. Conformance to it is **observable** at activation
-  (FR-001-AC-2), which this repository does not exercise — FR-001's criteria are
-  all `🚧 Pending`, so FR-035 conformance is verified nowhere here. What a
-  consumer accepts is observed at the consumer, and is narrower:
+  (FR-001-AC-2) through the opt-in
+  [IT-001 procedure](integration/IT-001-manifest-activation-roundtrip.md).
+  Live evidence remains pending. The offline consumer checks are narrower:
   `quire.Registry.load_from` (FR-006-AC-3) and `quoin module install`
   (FR-006-AC-6).
 - Render templates and `template_ref`; these were removed (render removal,

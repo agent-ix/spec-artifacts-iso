@@ -33,9 +33,9 @@ of that schema and states no criterion over it as a document (PLAT-902).
 **Conformance to FR-035 is verified by the service at activation**, not by a
 schema copy in this repository. AC-2 and AC-3 are exercised through
 `POST /api/v1/modules/activate` against a clean deployed service with a
-platform-operator token; the Python live suite that did so was removed with the
-module's Python tooling on 2026-12-20, so both are pending until an activation
-test exists outside Python. AC-4 remains pending under PLAT-1977:
+platform-operator token. The [IT-001 procedure](../integration/IT-001-manifest-activation-roundtrip.md)
+selects the opt-in Rust test. Both criteria remain pending a successful live
+run. AC-4 remains pending under PLAT-1977:
 the service currently has no read endpoint for the artifact-type-definition
 rows contributed during activation, so this repository cannot assert those rows
 through its public API. What the offline suite executes is narrower and stands
