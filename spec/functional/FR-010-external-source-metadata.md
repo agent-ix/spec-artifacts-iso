@@ -47,12 +47,15 @@ leap-second timestamps are not accepted by the schema.
 
 The source digest describes the mapped source item. It SHALL remain distinct
 from `provenance.digest`, which describes the bytes of the local Markdown
-document. The semantic model SHALL declare `externalSource` optional and SHALL
-not give it a default. The FR mapping SHALL leave `externalSource` absent when
-the source document omits `external_source`. The FR frontmatter schema SHALL
-reject unknown fields inside `external_source`. The schema SHALL reject each
-missing required field. The schema SHALL reject timestamps outside the profile
-above.
+document.
+
+The semantic model SHALL declare `externalSource` optional.
+The semantic model SHALL assign no default to `externalSource`.
+The FR mapping SHALL leave `externalSource` absent when the source document
+omits `external_source`.
+The FR frontmatter schema SHALL reject unknown fields inside `external_source`.
+The FR frontmatter schema SHALL reject each missing required field.
+The FR frontmatter schema SHALL reject timestamps outside the profile above.
 
 The `FR` semantic model SHALL declare `externalSource` as optional. The FR
 frontmatter schema SHALL declare the `external_source` object as optional and
