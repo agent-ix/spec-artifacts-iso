@@ -34,12 +34,10 @@ of that schema and states no criterion over it as a document (PLAT-902).
 schema copy in this repository. AC-2 and AC-3 are exercised through
 `POST /api/v1/modules/activate` against a clean deployed service with a
 platform-operator token. The [IT-001 procedure](../integration/IT-001-manifest-activation-roundtrip.md)
-selects the opt-in Rust test. Both criteria remain pending a successful live
-run. AC-4 remains pending under PLAT-1977:
-the service currently has no read endpoint for the artifact-type-definition
-rows contributed during activation, so this repository cannot assert those rows
-through its public API. What the offline suite executes is narrower and stands
-in for none of the live criteria: the module and its `semantic` block load under
+selects the opt-in Rust test. The same run checks AC-4 by reading the Module's
+contributed rows through the service's public catalog routes. These criteria
+remain pending a successful live run. The offline suite checks that the module
+and its `semantic` block load under
 the Quire CLI (FR-006-AC-3, TC-048), and `quoin module install` accepts it (FR-006-AC-6,
 TC-055, a Demonstration).
 
@@ -49,7 +47,7 @@ TC-055, a Demonstration).
 |----|----------|--------------|
 | FR-001-AC-2 | Activation against clean filament-core succeeds with 200 | Integration Test |
 | FR-001-AC-3 | Re-activation returns no-op (same content hash) | Integration Test |
-| FR-001-AC-4 | Each declared archetype/object_type/artifact_type appears in the corresponding filament-core table after activation | Pending public read path (PLAT-1977) |
+| FR-001-AC-4 | Each declared archetype/object_type/artifact_type appears in the corresponding filament-core table after activation | Integration Test |
 
 ## Dependencies
 
