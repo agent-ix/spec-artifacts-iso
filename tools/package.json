@@ -1,8 +1,12 @@
 {
   "name": "spec-artifacts-iso-test-tools",
   "private": true,
-  "description": "Test-only tools: the Quire CLI that validates the fixture corpus. This module depends on no other module, so no upstream module is installed. Never packed.",
+  "description": "Test-only tools: Quire and its spec-objects-security dependency, loaded with the ISO module to validate cross-module vocabulary. Never packed.",
   "devDependencies": {
-    "@agent-ix/quire-cli": "0.57.0"
+    "@agent-ix/quire-cli": "0.57.0",
+    "@agent-ix/spec-artifacts-process": "0.42.0",
+    "@agent-ix/spec-objects-architecture": "0.15.0",
+    "@agent-ix/spec-objects-safety": "0.11.0",
+    "@agent-ix/spec-objects-security": "0.20.0"
   }
 }

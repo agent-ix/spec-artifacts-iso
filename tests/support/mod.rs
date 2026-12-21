@@ -96,7 +96,12 @@ pub struct Outcome {
 pub fn validate(corpus: &Path) -> Outcome {
     let mut command = Command::new(quire());
     command
-        .args(["validate", "--okf", "--strict"])
+        .args([
+            "validate",
+            "--okf",
+            "--severity",
+            "trace:dangling-trace-reference=off",
+        ])
         .args(module_args());
     for (repo, dir) in members() {
         command

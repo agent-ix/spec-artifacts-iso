@@ -48,6 +48,27 @@ fn with_fr(name: &str, document: &str) -> std::path::PathBuf {
     dir
 }
 
+/// Implements: FR-004-AC-9 (TC-080).
+#[trace("FR-004-AC-9")]
+#[test]
+fn soup_requirement_verbs_load_from_the_security_provider() {
+    let result = validate(&valid());
+    assert!(
+        result.success,
+        "valid corpus was refused: {:?}",
+        result.lines
+    );
+    let diagnostics = result.lines.join("\n");
+    assert!(
+        !diagnostics.contains("UnknownEdgeType"),
+        "the declared provider did not supply the edge vocabulary: {diagnostics}"
+    );
+    assert!(
+        !diagnostics.contains("disallowed-edge-type"),
+        "a verb offered by FR or NFR was rejected: {diagnostics}"
+    );
+}
+
 /// Implements: FR-010-AC-4, FR-010-AC-5.
 #[trace("FR-010-AC-4", "FR-010-AC-5")]
 #[test]
