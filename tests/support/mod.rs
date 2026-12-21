@@ -200,6 +200,7 @@ pub fn extract_record(corpus: &Path, document: &str) -> serde_json::Value {
     command
         .args(["--diagnostics-format", "json", "extract"])
         .arg(corpus.join(document))
+        .arg("--semantic")
         .args(module_args());
     for (repo, dir) in members() {
         command
