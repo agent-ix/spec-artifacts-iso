@@ -14,6 +14,18 @@ relationships:
     type: "depends_on"
     cardinality: "1:1"
 security_critical: false
+quality_attributes_not_applicable:
+  - availability
+  - compatibility
+  - compliance
+  - functional_suitability
+  - maintainability
+  - portability
+  - reliability
+  - safety
+  - scalability
+  - security
+  - usability
 ---
 # Master Requirements Specification
 
