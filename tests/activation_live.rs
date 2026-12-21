@@ -7,6 +7,8 @@ use ix_trace_rs::trace;
 use serde_json::Value;
 use ureq::http::{HeaderValue, StatusCode, Uri};
 
+mod activation_readback;
+
 const MODULE: &str = "spec-artifacts-iso";
 const MODULE_ROUTE: &str = "/api/v1/modules/spec-artifacts-iso";
 const ACTIVATE_ROUTE: &str = "/api/v1/modules/activate";
@@ -14,7 +16,7 @@ const MANIFEST: &str = include_str!("../spec_artifacts_iso/manifest.yaml");
 const BASE_URL_ENV: &str = "FILAMENT_CORE_BASE_URL";
 const TOKEN_ENV: &str = "FILAMENT_CORE_PLATFORM_OPERATOR_TOKEN";
 
-#[trace("FR-001-AC-2", "FR-001-AC-3")]
+#[trace("FR-001-AC-2", "FR-001-AC-3", "FR-001-AC-4")]
 #[test]
 #[ignore = "requires a clean isolated Filament Core service and its operator token"]
 fn clean_service_activation_is_idempotent() -> Result<(), String> {
@@ -33,7 +35,7 @@ fn clean_service_activation_is_idempotent() -> Result<(), String> {
         .build()
         .new_agent();
 
-    roundtrip(|path, manifest| {
+    let mut request = |path: &str, manifest: Option<&Value>| {
         let url = format!("{origin}{path}");
         let response = match manifest {
             Some(manifest) => agent
@@ -47,19 +49,33 @@ fn clean_service_activation_is_idempotent() -> Result<(), String> {
         }
         .map_err(|_| format!("Request to {path} failed"))?;
         let status = response.status();
-        let body = if manifest.is_some() && status == StatusCode::OK {
+        let body = if status == StatusCode::OK {
             Some(
                 response
                     .into_body()
                     .with_config()
                     .limit(8 * 1024 * 1024)
                     .read_json()
-                    .map_err(|_| "Activation did not return readable JSON")?,
+                    .map_err(|_| format!("Response from {path} did not contain readable JSON"))?,
             )
         } else {
             None
         };
-        Ok((status, body))
+        Ok::<_, String>((status, body))
+    };
+    let manifest = module_manifest()?;
+    let module_id = roundtrip(&manifest, &mut request)?;
+    activation_readback::verify(&manifest, &module_id, |path| {
+        let (status, body) = request(path, None)?;
+        if status != StatusCode::OK {
+            return Err(format!(
+                "IT-001-SC-04 requires HTTP 200 from {path}, received {status}"
+            ));
+        }
+        match body {
+            Some(Value::Array(rows)) => Ok(rows),
+            _ => Err(format!("IT-001-SC-04 requires an array from {path}")),
+        }
     })
 }
 
@@ -96,25 +112,29 @@ fn service_origin(input: &str) -> Result<&str, &'static str> {
     Ok(input.trim_end_matches('/'))
 }
 
+fn module_manifest() -> Result<Value, String> {
+    yaml_serde::from_str(MANIFEST).map_err(|_| "Cannot parse the ISO manifest".to_owned())
+}
+
 fn roundtrip(
+    manifest: &Value,
     mut request: impl FnMut(&str, Option<&Value>) -> Result<(StatusCode, Option<Value>), String>,
-) -> Result<(), String> {
-    let manifest = yaml_serde::from_str(MANIFEST).map_err(|_| "Cannot parse the ISO manifest")?;
+) -> Result<String, String> {
     let (status, _) = request(MODULE_ROUTE, None)?;
     if status != StatusCode::NOT_FOUND {
         return Err(format!(
             "IT-001-SC-01 requires clean-state HTTP 404, received {status}"
         ));
     }
-    let (status, body) = request(ACTIVATE_ROUTE, Some(&manifest))?;
+    let (status, body) = request(ACTIVATE_ROUTE, Some(manifest))?;
     let (id, hash) = activation_result(status, body.as_ref(), false, "IT-001-SC-02")?;
-    let (status, repeat) = request(ACTIVATE_ROUTE, Some(&manifest))?;
+    let (status, repeat) = request(ACTIVATE_ROUTE, Some(manifest))?;
     let (repeat_id, repeat_hash) =
         activation_result(status, repeat.as_ref(), true, "IT-001-SC-03")?;
     if (id, hash) != (repeat_id, repeat_hash) {
         return Err("IT-001-SC-03 requires the same Module ID and content hash".to_owned());
     }
-    Ok(())
+    Ok(id.to_owned())
 }
 
 fn activation_result<'a>(
@@ -175,13 +195,14 @@ fn service_origin_requires_tls_or_numeric_loopback() {
 
 #[test]
 fn clean_state_refusal_prevents_any_activation() {
+    let manifest = module_manifest().unwrap();
     for status in [
         StatusCode::OK,
         StatusCode::TEMPORARY_REDIRECT,
         StatusCode::FORBIDDEN,
     ] {
         let mut calls = 0;
-        let error = roundtrip(|path, body| {
+        let error = roundtrip(&manifest, |path, body| {
             assert_eq!(path, MODULE_ROUTE);
             assert!(body.is_none());
             calls += 1;
@@ -195,6 +216,7 @@ fn clean_state_refusal_prevents_any_activation() {
 
 #[test]
 fn roundtrip_checks_activation_response_and_exact_repeat() {
+    let manifest = module_manifest().unwrap();
     let activated = serde_json::json!({
         "module": {
             "id": "module-id",
@@ -213,7 +235,7 @@ fn roundtrip_checks_activation_response_and_exact_repeat() {
         ]
         .into_iter();
         let mut posted = Vec::new();
-        let result = roundtrip(|path, body| {
+        let result = roundtrip(&manifest, |path, body| {
             if let Some(body) = body {
                 assert_eq!(path, ACTIVATE_ROUTE);
                 assert_eq!(body["name"], MODULE);
@@ -231,7 +253,7 @@ fn roundtrip_checks_activation_response_and_exact_repeat() {
 
     assert_eq!(
         run((StatusCode::OK, activated.clone()), skipped.clone()),
-        (Ok(()), 2)
+        (Ok("module-id".to_owned()), 2)
     );
     let (result, calls) = run((StatusCode::CREATED, activated.clone()), skipped.clone());
     assert!(result.unwrap_err().contains("IT-001-SC-02"));
