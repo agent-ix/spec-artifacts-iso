@@ -16,8 +16,6 @@ relationships:
     type: "verifies_implementation"
   - target: "ix://agent-ix/spec-objects-safety/CTRL-001"
     type: "verifies_effectiveness"
-  - target: "ix://agent-ix/spec-objects-security/FR-100"
-    type: "soup_requirement_for"
 ---
 # NFR-001: Import throughput under sustained load
 

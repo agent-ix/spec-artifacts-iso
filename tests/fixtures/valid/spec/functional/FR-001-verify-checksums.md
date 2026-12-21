@@ -9,8 +9,6 @@ software_safety_class_rationale: A missed digest mismatch lets a tampered artifa
 relationships:
   - target: "ix://agent-ix/example/US-001"
     type: "satisfies"
-  - target: "ix://agent-ix/spec-objects-security/FR-100"
-    type: "soup_requirement_for"
 ---
 # FR-001: Verify checksums on artifact import
 

@@ -44,31 +44,32 @@ pub fn quire() -> PathBuf {
 }
 
 pub fn module_args() -> Vec<String> {
+    let own = own_name();
+    vec![
+        "--module".to_string(),
+        root().join(own.replace('-', "_")).display().to_string(),
+    ]
+}
+
+/// Load ISO and the separate provider closure for the SOUP relationship check.
+/// The security provider pulls architecture, safety and process modules; these
+/// remain outside ordinary ISO corpus checks so their independent graph rules
+/// do not rewrite those checks' scope.
+pub fn provider_module_args() -> Vec<String> {
     let dir = env::var_os("MODULES_DIR").map_or_else(
         || root().join("tools/node_modules/@agent-ix"),
         PathBuf::from,
     );
-    let own = own_name();
-    let mut names: Vec<String> = fs::read_dir(&dir)
-        .unwrap_or_else(|e| panic!("{}: {e}; run `make modules`", dir.display()))
-        .map(|entry| {
-            entry
-                .expect("module entry")
-                .file_name()
-                .to_string_lossy()
-                .into_owned()
-        })
-        .filter(|name| name.starts_with("spec-") && *name != own)
-        .collect();
-    names.sort();
-    let mut args = Vec::new();
-    for name in names {
-        args.push("--module".to_string());
-        args.push(dir.join(name).display().to_string());
-    }
-    args.push("--module".to_string());
-    args.push(root().join(own.replace('-', "_")).display().to_string());
-    args
+    [
+        "spec-artifacts-process",
+        "spec-objects-architecture",
+        "spec-objects-safety",
+        "spec-objects-security",
+    ]
+    .into_iter()
+    .flat_map(|name| ["--module".to_string(), dir.join(name).display().to_string()])
+    .chain(module_args())
+    .collect()
 }
 
 /// `(org/repo, subdir)` pairs; one member at the corpus root by default.
@@ -94,10 +95,18 @@ pub struct Outcome {
 }
 
 pub fn validate(corpus: &Path) -> Outcome {
+    validate_with_modules(corpus, module_args())
+}
+
+pub fn validate_with_security_provider(corpus: &Path) -> Outcome {
+    validate_with_modules(corpus, provider_module_args())
+}
+
+fn validate_with_modules(corpus: &Path, modules: Vec<String>) -> Outcome {
     let mut command = Command::new(quire());
     command
         .args(["validate", "--okf", "--strict"])
-        .args(module_args());
+        .args(modules);
     for (repo, dir) in members() {
         command
             .arg("--repo")

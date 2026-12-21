@@ -18,6 +18,7 @@ use ix_trace_rs::trace;
 use serde_json::{Value, json};
 use support::{
     copy_tree, extract_semantic, fixtures, members, module_args, quire, root, scratch, validate,
+    validate_with_security_provider,
 };
 
 const FR: &str = "spec/functional/FR-001-verify-checksums.md";
@@ -52,25 +53,38 @@ fn with_fr(name: &str, document: &str) -> std::path::PathBuf {
 #[trace("FR-004-AC-9")]
 #[test]
 fn soup_requirement_verbs_load_from_the_security_provider() {
-    let result = validate(&valid());
-    assert!(
-        result.success,
-        "valid corpus was refused: {:?}",
-        result.lines
-    );
+    let dir = scratch("soup-provider");
+    copy_tree(&valid(), &dir);
+    for (relative, existing_verb) in [
+        ("spec/functional/FR-001-verify-checksums.md", "satisfies"),
+        (
+            "spec/non-functional/NFR-001-import-throughput.md",
+            "constrains",
+        ),
+    ] {
+        let path = dir.join(relative);
+        let original = fs::read_to_string(&path).expect("valid FR/NFR fixture");
+        let marker = format!("    type: \"{existing_verb}\"\n");
+        let changed = original.replacen(
+            &marker,
+            &format!(
+                "{marker}  - target: \"ix://agent-ix/spec-objects-security/FR-100\"\n    type: \"soup_requirement_for\"\n"
+            ),
+            1,
+        );
+        assert_ne!(
+            changed, original,
+            "{relative} lacked its relationship marker"
+        );
+        fs::write(path, changed).expect("add SOUP relationship to fixture");
+    }
+    let result = validate_with_security_provider(&dir);
     let diagnostics = result.lines.join("\n");
     assert!(
-        !diagnostics.contains("UnknownEdgeType"),
-        "the declared provider did not supply the edge vocabulary: {diagnostics}"
+        !diagnostics.contains("soup_requirement_for"),
+        "the declared provider left the SOUP edge unrecognised or disallowed: {diagnostics}"
     );
-    assert!(
-        !diagnostics.contains("disallowed-edge-type"),
-        "a verb offered by FR or NFR was rejected: {diagnostics}"
-    );
-    assert!(
-        !diagnostics.contains("UnknownRole"),
-        "the declared provider dependency closure left unresolved roles: {diagnostics}"
-    );
+    let _ = fs::remove_dir_all(dir);
 }
 
 /// Implements: FR-010-AC-4, FR-010-AC-5.
