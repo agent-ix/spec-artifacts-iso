@@ -23,8 +23,8 @@ NFR or StR records.
 
 ## Behavior
 
-An FR SHALL accept omission of the `external_source` object. Where an FR has an
-`external_source` object, the object SHALL contain:
+An FR MAY omit the `external_source` object. If an FR includes
+`external_source`, then the object SHALL contain:
 
 - `sourceNamespace`: a non-empty source namespace that distinguishes the ALM
   instance and project, or a configured namespace for a direct ReqIF source;
@@ -32,36 +32,45 @@ An FR SHALL accept omission of the `external_source` object. Where an FR has an
   SpecObject identifier when no native identifier is supplied;
 - `revision`: a non-empty opaque source revision token, or the canonical digest
   of the mapped item when the source supplies no revision;
-- `pulledAt`: a calendar-valid timestamp in RFC 3339 form with an explicit timezone;
+- `pulledAt`: a calendar-valid timestamp in the profile below;
 - `digest`: a `sha256:<64 lowercase hexadecimal digits>` digest of the
   canonical mapped source item.
 
-`lastChanged` MAY carry the source item's calendar-valid RFC 3339 update timestamp when the
-source supplies one. It is not a substitute for `revision`. The importer
-reports an unversioned source when `revision` is the canonical digest fallback;
-it does not infer revision ordering from a timestamp.
+`lastChanged` MAY carry the source item's calendar-valid timestamp in the same
+profile when the source supplies one. It is not a substitute for `revision`.
+The importer reports an unversioned source when `revision` is the canonical
+digest fallback; it does not infer revision ordering from a timestamp.
+
+The timestamp profile accepts RFC 3339 calendar dates and explicit time zones,
+with seconds from `00` through `59`. It excludes leap-second values (`:60`);
+leap-second timestamps are not accepted by the schema.
 
 The source digest describes the mapped source item. It SHALL remain distinct
 from `provenance.digest`, which describes the bytes of the local Markdown
-document. An FR that has no `external_source` remains valid and its record SHALL
-omit `externalSource`. The object is optional and SHALL NOT receive a default.
-When present, it SHALL reject unknown fields and missing required fields, and SHALL reject timestamps that do not
-represent a valid calendar date and time.
+document. The semantic model SHALL declare `externalSource` optional and SHALL
+not give it a default. The FR mapping SHALL leave `externalSource` absent when
+the source document omits `external_source`. The FR frontmatter schema SHALL
+reject unknown fields inside `external_source`. The schema SHALL reject each
+missing required field. The schema SHALL reject timestamps outside the profile
+above.
 
-The frontmatter schemas, the `FR` semantic model, and the `FR` entry in
-`mappings.yaml` SHALL agree: the `external_source` frontmatter object maps to
-the optional `externalSource` record property. The mapping SHALL declare it as
-lossy frontmatter, separately from the local `provenance` mapping.
+The `FR` semantic model SHALL declare `externalSource` as optional. The FR
+frontmatter schema SHALL declare the `external_source` object as optional and
+closed. The FR entry in `mappings.yaml` SHALL source `externalSource` from
+`external_source` using a lossy `frontmatter` mapping. The `FR` mapping SHALL
+keep the local `provenance` mapping separate. This requirement specifies the
+declarative mappings; Quire 0.57's semantic CLI output does not materialize the
+mapped record.
 
 ## Acceptance Criteria
 
 | ID | Criteria | Verification |
 |----|----------|--------------|
-| FR-010-AC-1 | The FR frontmatter schema declares optional, non-defaulted `external_source`; when present, its schema is closed and requires non-empty `sourceNamespace`, `itemId`, revision, calendar-valid RFC 3339 `pulledAt`, and a SHA-256 digest, with optional calendar-valid RFC 3339 `lastChanged`. | Test |
+| FR-010-AC-1 | The FR frontmatter schema declares optional, non-defaulted `external_source`; when present, its schema is closed and requires non-empty `sourceNamespace`, `itemId`, revision, a calendar-valid timestamp in the declared no-leap-second RFC 3339 profile, and a SHA-256 digest, with optional `lastChanged` in that profile. | Test |
 | FR-010-AC-2 | TypeSpec declares `FR.externalSource?` with the matching closed semantic object, and generated `FR.json` projects the fields with the same required/optional distinction and digest constraint. | Test |
 | FR-010-AC-3 | The FR entry in `mappings.yaml` maps `externalSource` from `external_source` using the `frontmatter` kind and `lossless: false`; its local `provenance` mapping remains unchanged. | Test |
-| FR-010-AC-4 | The mapping leaves an absent `external_source` optional, and the external snapshot digest is carried under `externalSource.digest` separately from the local document digest under `provenance.digest`. Neither digest overwrites or aliases the other. | Test |
-| FR-010-AC-5 | A present object missing a required field, with an invalid digest, an invalid timestamp, an impossible calendar date, or an undeclared field fails FR frontmatter validation. | Test |
+| FR-010-AC-4 | The mapping declares `externalSource` from `external_source` separately from `provenance`; its `provenance.digest` source remains `sha256-of-bytes-as-read`. This criterion applies to the declarative mapping, not runtime projection. | Test |
+| FR-010-AC-5 | The schema rejects a missing required field, an invalid digest, an invalid timestamp, an impossible calendar date, a leap-second value, or an undeclared field inside a present `external_source`. | Test |
 
 ## Dependencies
 

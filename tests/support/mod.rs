@@ -98,10 +98,6 @@ pub fn validate(corpus: &Path) -> Outcome {
     validate_with_modules(corpus, module_args())
 }
 
-pub fn validate_with_security_provider(corpus: &Path) -> Outcome {
-    validate_with_modules(corpus, provider_module_args())
-}
-
 fn validate_with_modules(corpus: &Path, modules: Vec<String>) -> Outcome {
     let mut command = Command::new(quire());
     command

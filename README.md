@@ -149,10 +149,12 @@ input contract Quire reads (`quire schema`) against the skeletons.
 `manifest` checks how Quire treats edited copies of the manifest, and
 `records` checks the `## Invariants` clauses `quire extract --semantic` reads.
 The Cargo package is test-only: it is never published and is not in the npm
-package. This module declares `spec-objects-security` as a module dependency so
-its `soup_requirement_for` edge vocabulary is loaded from its owner. `tools/`
-installs the pinned Quire CLI and the security module's declared provider roots
-for cross-module integration tests.
+package. This module allows `soup_requirement_for` on `FR` and `NFR` while
+`spec-objects-security` remains the sole owner of the edge declaration. The
+security module already depends on ISO, so ISO does not declare a reverse
+module dependency; consumers that use the SOUP verb load the security provider
+as a separate root. `tools/` installs pinned provider roots for the focused
+cross-module integration test.
 
 To add a rule, add the document to `valid/` if it needs one, then one
 `invalid/<case>/` holding only the changed file and the diagnostic it must
