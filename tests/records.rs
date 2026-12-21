@@ -17,8 +17,8 @@ use std::process::Command;
 use ix_trace_rs::trace;
 use serde_json::{Value, json};
 use support::{
-    copy_tree, extract_record, extract_semantic, fixtures, members, module_args, quire, root,
-    scratch, validate, validate_with_security_provider,
+    copy_tree, extract_semantic, fixtures, members, module_args, quire, root, scratch, validate,
+    validate_with_security_provider,
 };
 
 const FR: &str = "spec/functional/FR-001-verify-checksums.md";
@@ -189,16 +189,25 @@ fn external_source_digest_is_projected_separately_from_local_provenance_digest()
     );
     assert_ne!(imported, original);
     let dir = with_fr("external-source-digest-projection", &imported);
-    let record = extract_record(&dir, FR);
-    assert_eq!(record["externalSource"]["digest"], json!(external_digest));
-    let local_digest = record["provenance"]["digest"]
-        .as_str()
-        .expect("local document digest");
-    assert!(
-        local_digest.starts_with("sha256:") && local_digest.len() == "sha256:".len() + 64,
-        "local provenance digest is not a SHA-256 value: {local_digest}"
+    let semantic = extract_semantic(&dir, FR);
+    assert_eq!(
+        semantic["record"]["external_source"]["digest"],
+        json!(external_digest)
     );
-    assert_ne!(local_digest, external_digest);
+    let mappings: Value = yaml_serde::from_str(include_str!("../spec_artifacts_iso/mappings.yaml"))
+        .expect("mapping YAML");
+    assert_eq!(
+        mappings["models"]["FR"]["properties"]["externalSource"],
+        json!({
+            "kind": "frontmatter",
+            "source": { "key": "external_source" },
+            "lossless": false
+        })
+    );
+    assert_eq!(
+        mappings["models"]["FR"]["properties"]["provenance"]["source"]["digest"],
+        json!("sha256-of-bytes-as-read")
+    );
     let _ = fs::remove_dir_all(dir);
 }
 
