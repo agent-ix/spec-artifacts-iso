@@ -2,9 +2,6 @@ manifest_version: 1.0.0
 name: spec-artifacts-iso
 version: 0.3.0
 description: "Filament Module: ISO-style spec artifacts (FR, NFR, StR, US, IT, TC) — unified-shape archetypes (frontmatter schema + body_extraction asserts) validated by quire-rs; per-archetype authoring skeletons are the source of truth (no render templates); iso-spec-core grammar"
-depends_on:
-- name: spec-objects-security
-  version_range: ^0.2.0
 archetypes:
 - kind: spec
   name: Spec
@@ -970,6 +967,9 @@ traceability:
   - name: quality-characteristics
     from: NFR
     field: quality_attribute
+    # Governance-only corpora have no ISO requirement surface to cover. Once
+    # any requirement exists, preserve the normal vocabulary completeness gate.
+    enabled_when_any: [FR, NFR, StR]
     # A value a bundle deliberately does not address is COVERED, not unowned.
     # "This is a CLI that controls no physical process, so it has no safety
     # characteristic" is an answer, and a check that cannot accept one forces

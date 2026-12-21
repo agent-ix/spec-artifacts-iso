@@ -299,8 +299,8 @@ fn fr_external_source_frontmatter_is_optional_closed_and_complete() {
     assert!(source["properties"]["lastChanged"].get("default").is_none());
 }
 
-/// Implements: FR-010-AC-2, FR-010-AC-3, FR-010-AC-4.
-#[trace("FR-010-AC-2", "FR-010-AC-3", "FR-010-AC-4")]
+/// Implements: FR-010-AC-2, FR-010-AC-3.
+#[trace("FR-010-AC-2", "FR-010-AC-3")]
 #[test]
 fn fr_external_source_has_a_separate_semantic_property_and_mapping() {
     let record: Value = serde_json::from_str(include_str!("../spec_artifacts_iso/schemas/FR.json"))
@@ -422,11 +422,14 @@ fn every_declared_verb_has_a_description_and_a_known_category() {
     }
     let manifest: Value = yaml_serde::from_str(include_str!("../spec_artifacts_iso/manifest.yaml"))
         .expect("module manifest YAML");
-    assert_eq!(
-        manifest["depends_on"][0]["name"],
-        json!("spec-objects-security")
+    assert!(
+        manifest["depends_on"]
+            .as_array()
+            .is_none_or(|dependencies| dependencies
+                .iter()
+                .all(|dependency| dependency["name"] != json!("spec-objects-security"))),
+        "the security provider already depends on ISO; the reverse edge would cycle"
     );
-    assert_eq!(manifest["depends_on"][0]["version_range"], json!("^0.2.0"));
     assert!(manifest["edge_types"].get("soup_requirement_for").is_none());
     assert!(manifest["edge_types"].get("has_soup_requirement").is_none());
     let artifact_types = manifest["artifact_types"]

@@ -67,10 +67,14 @@ fn soup_requirement_verbs_load_from_the_security_provider() {
         !diagnostics.contains("disallowed-edge-type"),
         "a verb offered by FR or NFR was rejected: {diagnostics}"
     );
+    assert!(
+        !diagnostics.contains("UnknownRole"),
+        "the declared provider dependency closure left unresolved roles: {diagnostics}"
+    );
 }
 
 /// Implements: FR-010-AC-4, FR-010-AC-5.
-#[trace("FR-010-AC-4", "FR-010-AC-5")]
+#[trace("FR-010-AC-5")]
 #[test]
 fn external_source_frontmatter_is_optional_and_schema_checked() {
     let original = fs::read_to_string(valid().join(FR)).expect("FR-001");
@@ -122,6 +126,16 @@ fn external_source_frontmatter_is_optional_and_schema_checked() {
             imported.replace("2026-12-21T10:20:00Z", "yesterday"),
             "pulledAt",
         ),
+        (
+            "external-source-impossible-date",
+            imported.replace("2026-12-21T10:20:00Z", "2026-02-30T10:20:00Z"),
+            "pulledAt",
+        ),
+        (
+            "external-source-invalid-leap-day",
+            imported.replace("2026-12-21T10:20:00Z", "2025-02-29T10:20:00Z"),
+            "pulledAt",
+        ),
     ] {
         let invalid_dir = with_fr(name, &invalid);
         let invalid_validation = validate(&invalid_dir);
@@ -133,6 +147,45 @@ fn external_source_frontmatter_is_optional_and_schema_checked() {
         );
         let _ = fs::remove_dir_all(invalid_dir);
     }
+
+    let leap_year = imported.replace("2026-12-21T10:20:00Z", "2024-02-29T10:20:00+00:00");
+    let leap_year_dir = with_fr("external-source-leap-year", &leap_year);
+    let leap_year_validation = validate(&leap_year_dir);
+    assert!(
+        leap_year_validation.success,
+        "valid leap-day source metadata was refused: {:?}",
+        leap_year_validation.lines
+    );
+    let _ = fs::remove_dir_all(leap_year_dir);
+}
+
+/// Implements: FR-010-AC-4 (TC-084).
+#[trace("FR-010-AC-4")]
+#[test]
+fn external_source_digest_is_projected_separately_from_local_provenance_digest() {
+    let original = fs::read_to_string(valid().join(FR)).expect("FR-001");
+    let external_digest = "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa";
+    let imported = original.replacen(
+        "type: FR\n",
+        format!(
+            "type: FR\nexternal_source:\n  sourceNamespace: https://jama.example.test/project/7\n  itemId: ITEM-42\n  revision: \"17\"\n  pulledAt: \"2026-12-21T10:20:00Z\"\n  digest: {external_digest}\n"
+        )
+        .as_str(),
+        1,
+    );
+    assert_ne!(imported, original);
+    let dir = with_fr("external-source-digest-projection", &imported);
+    let semantic = extract_semantic(&dir, FR);
+    assert_eq!(semantic["externalSource"]["digest"], json!(external_digest));
+    let local_digest = semantic["provenance"]["digest"]
+        .as_str()
+        .expect("local document digest");
+    assert!(
+        local_digest.starts_with("sha256:") && local_digest.len() == "sha256:".len() + 64,
+        "local provenance digest is not a SHA-256 value: {local_digest}"
+    );
+    assert_ne!(local_digest, external_digest);
+    let _ = fs::remove_dir_all(dir);
 }
 
 /// `quire extract --semantic` must refuse `FR` in `corpus`; its stderr.
