@@ -17,8 +17,8 @@ use std::process::Command;
 use ix_trace_rs::trace;
 use serde_json::{Value, json};
 use support::{
-    copy_tree, extract_semantic, fixtures, members, module_args, quire, root, scratch, validate,
-    validate_with_security_provider,
+    copy_tree, extract_record, extract_semantic, fixtures, members, module_args, quire, root,
+    scratch, validate, validate_with_security_provider,
 };
 
 const FR: &str = "spec/functional/FR-001-verify-checksums.md";
@@ -173,7 +173,7 @@ fn external_source_frontmatter_is_optional_and_schema_checked() {
     let _ = fs::remove_dir_all(leap_year_dir);
 }
 
-/// Implements: FR-010-AC-4 (TC-084).
+/// Implements: FR-010-AC-4 (TC-089).
 #[trace("FR-010-AC-4")]
 #[test]
 fn external_source_digest_is_projected_separately_from_local_provenance_digest() {
@@ -189,9 +189,9 @@ fn external_source_digest_is_projected_separately_from_local_provenance_digest()
     );
     assert_ne!(imported, original);
     let dir = with_fr("external-source-digest-projection", &imported);
-    let semantic = extract_semantic(&dir, FR);
-    assert_eq!(semantic["externalSource"]["digest"], json!(external_digest));
-    let local_digest = semantic["provenance"]["digest"]
+    let record = extract_record(&dir, FR);
+    assert_eq!(record["externalSource"]["digest"], json!(external_digest));
+    let local_digest = record["provenance"]["digest"]
         .as_str()
         .expect("local document digest");
     assert!(

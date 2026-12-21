@@ -193,3 +193,30 @@ pub fn extract_semantic(corpus: &Path, document: &str) -> serde_json::Value {
         serde_json::from_slice(&output.stdout).expect("quire extract prints JSON");
     parsed["semantic"].clone()
 }
+
+/// The Quire record projected from one corpus document.
+pub fn extract_record(corpus: &Path, document: &str) -> serde_json::Value {
+    let mut command = Command::new(quire());
+    command
+        .args(["--diagnostics-format", "json", "extract"])
+        .arg(corpus.join(document))
+        .args(module_args());
+    for (repo, dir) in members() {
+        command
+            .arg("--repo")
+            .arg(format!("{repo}={}", corpus.join(dir).display()));
+    }
+    let output = command.output().expect("run quire extract");
+    assert!(
+        output.status.success(),
+        "quire extract {document} failed:\n{}",
+        String::from_utf8_lossy(&output.stderr)
+    );
+    let parsed: serde_json::Value =
+        serde_json::from_slice(&output.stdout).expect("quire extract prints JSON");
+    parsed["extraction"]["records"]
+        .as_array()
+        .and_then(|records| records.first())
+        .cloned()
+        .unwrap_or_else(|| panic!("quire extract {document} yielded no records"))
+}
