@@ -90,7 +90,7 @@ refused at install) and agent-ix/quire-rs#393 (no engine validates an
 artifact-type record against its `data_schema`).
 
 Downstream: agent-ix/filament-core-data#36 and agent-ix/quire-contract-ir#52,
-which consume this module's schemas and skeletons as fixtures.
+which consume this module's schemas and templates as fixtures.
 
 ## Priority and Risk (Informative)
 

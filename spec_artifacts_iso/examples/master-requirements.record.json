@@ -5,9 +5,9 @@
   "name": "example-service",
   "org": "agent-ix",
   "provenance": {
-    "digest": "sha256:ce7cc2a47b122b9f9e4d97981b6884a2672f9e564ad9eb48f26b76b27a383f1a",
-    "path": "spec_artifacts_iso/skeletons/spec.md",
-    "sourceIdentity": "ix://agent-ix/spec-artifacts-iso/skeletons"
+    "digest": "sha256:1e98ae9953bd3f7925afeea366ddfd808571c181f8cfbcc9b62a5cedf3c6f904",
+    "path": "spec_artifacts_iso/templates/spec.md",
+    "sourceIdentity": "ix://agent-ix/spec-artifacts-iso/templates"
   },
   "purpose": {
     "endLine": 38,

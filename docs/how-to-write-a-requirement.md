@@ -9,11 +9,11 @@ Use a functional requirement to state one system obligation and the acceptance c
 
 ## Steps
 
-1. Run `quoin module ensure-defaults`. Set `ISO_MODULE` to the installed ISO module directory from `quoin module list`, then copy the ISO module's `FR` skeleton into the repository's functional requirements directory:
+1. Run `quoin module ensure-defaults`. Set `ISO_MODULE` to the installed ISO module directory from `quoin module list`, then copy the ISO module's `FR` template into the repository's functional requirements directory:
 
 ```bash
 mkdir -p spec/functional
-cp "$ISO_MODULE/skeletons/fr.md" spec/functional/FR-001.md
+cp "$ISO_MODULE/templates/fr.md" spec/functional/FR-001.md
 ```
 
 `ISO_MODULE` is the installed module directory that contains `manifest.yaml`. Replace the example ID and title, then write the Description as a single observable obligation.
@@ -29,7 +29,7 @@ cp "$ISO_MODULE/skeletons/fr.md" spec/functional/FR-001.md
 
 Give each criterion a stable ID. Use `Inspection`, `Analysis`, `Demonstration`, `Test`, or a method ID supplied by the Process module in the Verification column.
 
-Keep the `Dependencies` section from the skeleton. List upstream documents there, or write `None` when there are no upstream documents. The released module requires this section.
+Keep the `Dependencies` section from the template. List upstream documents there, or write `None` when there are no upstream documents. The released module requires this section.
 
 3. Add an explicit relationship in frontmatter when the requirement satisfies a user story or relates to another artifact:
 

@@ -22,7 +22,7 @@ This document specifies the requirements for `spec-artifacts-iso`, the Filament
 Module that contributes ISO-style spec-artifact archetypes. Spec authors shall be
 able to author and structurally validate FR/NFR/StR/US/IT/TC documents — plus a
 generic `master-requirements` spec — directly as markdown from the per-archetype
-skeletons, with structural completeness checked by quire-rs `validate_document`
+templates, with structural completeness checked by quire-rs `validate_document`
 and no render step.
 
 ## Scope
@@ -32,8 +32,8 @@ and no render step.
 - The Module manifest the package contributes: the `Spec` archetype, the
   `iso-spec-core` grammar, the per-archetype `body_extraction` asserts, and the
   JSON Schema frontmatter validation it declares.
-- The per-archetype authoring skeletons (the source of truth) shipped under
-  `skeletons/` and consumed by authors and the `quire validate` CLI.
+- The per-archetype authoring templates (the source of truth) shipped under
+  `templates/` and consumed by authors and the `quire validate` CLI.
 - The TypeSpec source under `spec_artifacts_iso/semantic/` and the JSON Schema
   2020-12 bundle projected from it at `spec_artifacts_iso/schemas/<Model>.json`,
   together with the
@@ -98,9 +98,9 @@ and no render step.
 
 The Module contributes the `spec` archetype, the `iso-spec-core` grammar, and the
 ISO artifact archetypes (FR, NFR, StR, US, IT, TC) as unified-shape archetypes —
-per-archetype authoring skeletons (the source of truth), `body_extraction`
+per-archetype authoring templates (the source of truth), `body_extraction`
 asserts, and JSON Schema frontmatter validation — together with a generic
-`master-requirements` archetype. Templates (`.md.j2`) and `template_ref` are
+`master-requirements` archetype. Render templates (`.md.j2`) and `template_ref` are
 removed (parity with filament-core FR-035 CR-002);
 structural completeness is checked by quire-rs `validate_document`.
 
@@ -112,7 +112,7 @@ module-relative path through the manifest `semantic` block
 and per-archetype `data_schema` references. `spec_artifacts_iso/mappings.yaml`
 declares how the authored Markdown fills each field of a record, and
 `spec_artifacts_iso/examples/<type>.record.json` carries one golden record per
-skeleton. Markdown remains the sole authority; the record is a derived
+template. Markdown remains the sole authority; the record is a derived
 projection. The manifest's `semantic.legacy_forms: warning` governs the legacy
 `## Properties` forms quoin FR-074 sweeps, which this Module's own documents
 never author; that is why `sweep_report` is absent.
@@ -120,7 +120,7 @@ never author; that is why `sweep_report` is absent.
 ### Intended Users
 
 Filament platform spec authors, agent CLI authors (quire-cli), and validators
-who author markdown artifacts from the skeletons and check them with
+who author markdown artifacts from the templates and check them with
 `validate_document`, together with the semantic consumers of the emitted
 schemas and records — the quire-contract-ir frontends, the filament-core-data
 code generators, and the Filament extraction API.

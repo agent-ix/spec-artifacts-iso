@@ -85,8 +85,8 @@ schema: schemas/<Model>.json }`).
 - On the `FR` archetype, one new optional locator `invariants` (`from:
   code_block`, `language: ocl`, `under_section: Invariants`, `required:
   false`, `multiple: true`) for the FR-007 `ocl-clause` mapping, declared
-  together with the `## Invariants` heading the FR skeleton gains, so that the
-  FR-002-AC-6 and FR-002-AC-7 skeleton/assert parity checks (TC-009, TC-010)
+  together with the `## Invariants` heading the FR template gains, so that the
+  FR-002-AC-6 and FR-002-AC-7 template/assert parity checks (TC-009, TC-010)
   keep passing in both directions.
 
 ## Behavior
@@ -135,7 +135,7 @@ schema: schemas/<Model>.json }`).
 
 | ID | Constraint | Type | Validation |
 |----|------------|------|------------|
-| FR-006-CON-1 | The manifest SHALL add no new required key at the manifest root or on any `ArtifactTypeEntry`, so that a consumer that ignores the `semantic` block loads the module as before; the suite derives a legacy manifest (this manifest with the block and the references removed) and validates every skeleton against it with the Quire CLI. | Compatibility | Test (TC-046) |
+| FR-006-CON-1 | The manifest SHALL add no new required key at the manifest root or on any `ArtifactTypeEntry`, so that a consumer that ignores the `semantic` block loads the module as before; the suite derives a legacy manifest (this manifest with the block and the references removed) and validates every template against it with the Quire CLI. | Compatibility | Test (TC-046) |
 | FR-006-CON-2 | The manifest SHALL carry no inline `data_schema` object on any artifact type; the reference form is the only form. | Integrity | Test (TC-047) |
 
 ## Acceptance Criteria
@@ -144,10 +144,10 @@ schema: schemas/<Model>.json }`).
 |----|----------|--------------|
 | FR-006-AC-1 | The manifest carries a `semantic` block whose key set equals exactly `{contract_version, package, exports, imports, targets, mappings, compatibility_posture, legacy_forms}` with the values of Outputs. | Test (TC-046) |
 | FR-006-AC-2 | For each of the nine exported artifact types, `data_schema.schema` names an existing file under `spec_artifacts_iso/schemas/` per the FR-005 map, and `exports` equals the set of artifact types carrying a reference. | Test (TC-047) |
-| FR-006-AC-3 | With the `semantic` block and the nine `data_schema` references present, `quire schema` loads the input contract of all nine archetypes and `quire validate --strict` passes every skeleton — adding the block breaks no consumer (amended 2026-12-20: was `quire.Registry.load_from` and `validate_document` of the Python wheel). | Test (TC-048) |
+| FR-006-AC-3 | With the `semantic` block and the nine `data_schema` references present, `quire schema` loads the input contract of all nine archetypes and `quire validate --strict` passes every template — adding the block breaks no consumer (amended 2026-12-20: was `quire.Registry.load_from` and `validate_document` of the Python wheel). | Test (TC-048) |
 | FR-006-AC-6 | `quoin module install path:<module root>` on the published quoin installs the module with no diagnostic, so the block is inert to every quoin a user can install today; the verbatim output is recorded, and the previously installed registry version of this module is restored afterwards. | Demonstration (TC-055) |
 | FR-006-AC-9 | On a quoin carrying FR-070, the same install is refused with `semantic.unknown-export` and `semantic.export-without-schema` for each of the nine exports and no other diagnostic. Discharged by source reading against `src/semantic/manifest.ts` until such a quoin is published; tracked by agent-ix/quoin#336. | Analysis (TC-064) |
-| FR-006-AC-7 | The legacy form of the manifest, derived from it by the test (no `semantic` block, no `data_schema`) is this manifest with exactly those removals, and under which the Quire CLI validates all nine skeletons. | Test (TC-046) |
+| FR-006-AC-7 | The legacy form of the manifest, derived from it by the test (no `semantic` block, no `data_schema`) is this manifest with exactly those removals, and under which the Quire CLI validates all nine templates. | Test (TC-046) |
 
 ## Dependencies
 

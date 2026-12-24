@@ -36,9 +36,9 @@
     "text": "\nBusiness value is high because corrupted artifacts undermine trust in the whole\ndistribution pipeline; urgency is medium; the risk if unmet is loss of confidence\nin stored artifacts. This information is for planning only and does not affect\ncompliance or verification.\n\n"
   },
   "provenance": {
-    "digest": "sha256:22161b99003c9e1d74e41c02d2a78c3b6bf5a514a02b861fdb0c173234f0e978",
-    "path": "spec_artifacts_iso/skeletons/us.md",
-    "sourceIdentity": "ix://agent-ix/spec-artifacts-iso/skeletons"
+    "digest": "sha256:57258fddb2513dbcea4f4791a92315bf9e766f88f1244e8b9ca0047582c66e86",
+    "path": "spec_artifacts_iso/templates/us.md",
+    "sourceIdentity": "ix://agent-ix/spec-artifacts-iso/templates"
   },
   "relationships": [
     {

@@ -1,9 +1,9 @@
 {
   "id": "GLO-001",
   "provenance": {
-    "digest": "sha256:fb127b0a946ce49dc375b4dec44973207ab0cbbe821c2d972cc9c71de37edc02",
-    "path": "spec_artifacts_iso/skeletons/glossary.md",
-    "sourceIdentity": "ix://agent-ix/spec-artifacts-iso/skeletons"
+    "digest": "sha256:8f342a76e21a34e0b321503d8dabf7d90ea7f79027cefa03529e691c093fe8e3",
+    "path": "spec_artifacts_iso/templates/glossary.md",
+    "sourceIdentity": "ix://agent-ix/spec-artifacts-iso/templates"
   },
   "relationships": [],
   "scope": "order-management",

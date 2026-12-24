@@ -6,7 +6,7 @@ relationships:
   - target: "ix://agent-ix/example/FR-001"
     type: "verifies"
 ---
-<!-- TC authoring skeleton (spec-artifacts-iso). ISO/IEC/IEEE 29119 test case.
+<!-- TC authoring template (spec-artifacts-iso). ISO/IEC/IEEE 29119 test case.
      Fill every section with substantive content. Contract (manifest
      body_extraction asserts):
      - REQUIRED (level 2): Description, Test Procedure, Expected Results.

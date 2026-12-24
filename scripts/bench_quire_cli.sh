@@ -3,10 +3,10 @@
 # p95 ≤ 50 ms. Requires `hyperfine` in PATH; uses the Quire CLI pinned in
 # tools/ (`make modules`), or `$QUIRE` when set.
 #
-# Render was removed (FR-002 CR, 2026-06-04): the per-archetype skeletons are
+# Render was removed (FR-002 CR, 2026-06-04): the per-archetype templates are
 # the authoring source of truth and quire-rs enforces structure with no render
 # step. The hot path is now `quire extract <doc.md> --module …`, so the bench
-# exercises that against a filled skeleton.
+# exercises that against a filled template.
 #
 # Usage: scripts/bench_quire_cli.sh   (or `make bench`)
 #
@@ -29,12 +29,12 @@ if ! command -v hyperfine >/dev/null; then
   exit 1
 fi
 
-# The FR skeleton is a filled, conformant authoring document. extract reads
+# The FR template is a filled, conformant authoring document. extract reads
 # its archetype from frontmatter and yields structured records + edges.
-DOC_FR="$MODULE/skeletons/fr.md"
+DOC_FR="$MODULE/templates/fr.md"
 
 if [[ ! -f "$DOC_FR" ]]; then
-  echo "FR skeleton not found at $DOC_FR" >&2
+  echo "FR template not found at $DOC_FR" >&2
   exit 1
 fi
 

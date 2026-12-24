@@ -1,12 +1,12 @@
 //! The input contract Quire reads from this module (`quire schema`), held
-//! against the module's own skeletons.
+//! against the module's own templates.
 //!
 //! - Every exported archetype loads with no contract diagnostic, and the
 //!   frontmatter fields FR-003, FR-008 and FR-009 declare are what Quire
 //!   applies.
 //! - Every relationship verb this module declares has a description and one of
 //!   the seven categories; the verbs FR-004 makes authorable are offered.
-//! - Each skeleton carries every named section its archetype asserts, at the
+//! - Each template carries every named section its archetype asserts, at the
 //!   asserted level, with the asserted table header and a seeded row id, and
 //!   no unasserted level-2 heading; every asserted body is substantive.
 
@@ -30,7 +30,7 @@ const CATEGORIES: [&str; 7] = [
     "traceability",
 ];
 
-const SKELETON: [(&str, &str); 9] = [
+const TEMPLATE: [(&str, &str); 9] = [
     ("FR", "fr"),
     ("NFR", "nfr"),
     ("StR", "str"),
@@ -52,7 +52,7 @@ fn contract(archetype: &str) -> Value {
         .replace([':', '/', ' '], "-");
     let dir =
         scratch(&format!("schema-contract-{test_name}-{archetype}")).join("spec_artifacts_iso");
-    for subdir in ["schemas", "skeletons"] {
+    for subdir in ["schemas", "templates"] {
         copy_tree(&module.join(subdir), &dir.join(subdir));
     }
     let manifest = fs::read_to_string(module.join("manifest.yaml")).expect("module manifest");
@@ -75,9 +75,9 @@ fn contract(archetype: &str) -> Value {
     serde_json::from_slice(&output.stdout).expect("quire schema prints JSON")
 }
 
-fn skeleton(name: &str) -> String {
-    fs::read_to_string(root().join(format!("spec_artifacts_iso/skeletons/{name}.md")))
-        .expect("skeleton")
+fn template(name: &str) -> String {
+    fs::read_to_string(root().join(format!("spec_artifacts_iso/templates/{name}.md")))
+        .expect("template")
 }
 
 fn body(text: &str) -> &str {
@@ -162,7 +162,7 @@ fn sections(contract: &Value) -> &Vec<Value> {
 /// Implements: FR-003-AC-1, FR-006-AC-3 (TC-003, TC-048).
 #[test]
 fn every_exported_archetype_loads_with_no_contract_diagnostic() {
-    for (archetype, _) in SKELETON {
+    for (archetype, _) in TEMPLATE {
         let contract = contract(archetype);
         assert_eq!(contract["archetype"], json!(archetype));
         // The one diagnostic allowed: a heading asserted by pattern (the
@@ -389,7 +389,7 @@ fn fr_external_source_has_a_separate_semantic_property_and_mapping() {
 #[test]
 fn every_declared_verb_has_a_description_and_a_known_category() {
     let mut offered = std::collections::BTreeMap::new();
-    for (archetype, _) in SKELETON {
+    for (archetype, _) in TEMPLATE {
         let contract = contract(archetype);
         let verbs: BTreeSet<String> = contract["relationships"]
             .as_array()
@@ -455,11 +455,11 @@ fn every_declared_verb_has_a_description_and_a_known_category() {
 /// Implements: FR-002-AC-4, FR-002-AC-6, FR-002-AC-7, FR-002-AC-8,
 /// FR-003-AC-8 (TC-007, TC-008, TC-009, TC-010, TC-011).
 #[test]
-fn each_skeleton_matches_its_asserted_sections() {
+fn each_template_matches_its_asserted_sections() {
     let mut failures = Vec::new();
-    for (archetype, name) in SKELETON {
+    for (archetype, name) in TEMPLATE {
         let contract = contract(archetype);
-        let text = skeleton(name);
+        let text = template(name);
         let found = headings(&text);
         let tables = table_headers(&text);
         let mut fail = |message: String| failures.push(format!("{archetype}: {message}"));
@@ -515,7 +515,7 @@ fn each_skeleton_matches_its_asserted_sections() {
         if !unnamed {
             for (level, heading) in found.iter().filter(|(level, _)| *level == 2) {
                 if !asserted.contains(&(*level, heading.clone())) {
-                    fail(format!("skeleton heading {heading:?} is not asserted"));
+                    fail(format!("template heading {heading:?} is not asserted"));
                 }
             }
         }

@@ -36,9 +36,9 @@
     "text": "\nThe import service and the artifact store are both running and reachable, and the\nstore is empty so the absence of a persisted row is meaningful. A unique artifact\nidentifier is allocated for this run to avoid collision with other tests.\n\n"
   },
   "provenance": {
-    "digest": "sha256:0e123f80ae7a8ef26a10f1fd61386984ac221027e7e3e3cb883ded80dbdd0f9a",
-    "path": "spec_artifacts_iso/skeletons/it.md",
-    "sourceIdentity": "ix://agent-ix/spec-artifacts-iso/skeletons"
+    "digest": "sha256:ba93e4a6e879cbd22aabd866f9824223b7dd29b45963d2d96671880e07fad191",
+    "path": "spec_artifacts_iso/templates/it.md",
+    "sourceIdentity": "ix://agent-ix/spec-artifacts-iso/templates"
   },
   "relationships": [
     {

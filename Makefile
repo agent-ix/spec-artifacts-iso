@@ -21,7 +21,7 @@ help:
 	@echo "make lint           - schemas-check, cargo fmt --check and clippy"
 	@echo "make format         - cargo fmt"
 	@echo "make verify-offline - schemas-check and test with networking disabled (NFR-001)"
-	@echo "make bench          - time quire extract over the FR skeleton (needs hyperfine)"
+	@echo "make bench          - time quire extract over the FR template (needs hyperfine)"
 	@echo "make ci             - everything CI runs"
 	@echo "make pack           - npm pack --dry-run"
 	@echo "make clean          - remove installed tools and build output"
