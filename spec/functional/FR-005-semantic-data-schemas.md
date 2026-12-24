@@ -40,7 +40,7 @@ and the outcome of executing it is not a field of any model.
 - `@typespec/compiler` and `@typespec/json-schema` as
   devDependencies of the TypeSpec package, with a committed `package-lock.json`.
 - The existing `body_extraction` locators of `spec_artifacts_iso/manifest.yaml`.
-- The `Glossary` model is authored against its frontmatter schema and skeleton.
+- The `Glossary` model is authored against its frontmatter schema and template.
 
 ## Outputs
 
@@ -56,7 +56,7 @@ and the outcome of executing it is not a field of any model.
   `*-frontmatter.schema.json` files in the same directory are not projections
   and are outside both targets.
 - The shipped payload of the module — the npm tarball, its only distribution
-  since the PyPI sdist and wheel were retired on 2026-12-20 — SHALL carry `schemas/`, `skeletons/`, `manifest.yaml`,
+  since the PyPI sdist and wheel were retired on 2026-12-20 — SHALL carry `schemas/`, `templates/`, `manifest.yaml`,
   `mappings.yaml`, `mappings.schema.json`,
   `examples/`, and `semantic/main.tsp`.
   The TypeSpec toolchain itself (`node_modules`, `package.json`,
@@ -247,7 +247,7 @@ Sections and tables:
 | FR-005-AC-1 | `spec_artifacts_iso/schemas/` carries `FR.json`, `NFR.json`, `StR.json`, `US.json`, `IT.json`, `TC.json`, `MasterRequirements.json`, `Index.json`, and `Glossary.json`, each a JSON Schema 2020-12 document whose `$id` is `https://schemas.agent-ix.org/agent-ix/spec-artifacts-iso/<Model>.json`, and each `type` `const` equals the archetype name of the map in Outputs. | Test (TC-041) |
 | FR-005-AC-2 | Every `$ref` across the emitted bundle resolves to a shipped sibling or to a file name of the semantic-core bundle, with no network read; no `$ref` names another semantic-core version or an unshipped file; no `$id` under the semantic-core base ships. | Test (TC-041) |
 | FR-005-AC-3 | Every property of every emitted object schema is either constrained — its schema, after following `$ref`, carries `pattern`, `minLength`, `minimum`, `enum`, `const`, or `format`, or is an object whose properties are all constrained, or an array of such items, or `boolean`/`null` — or is free text, in which case its description carries `free text:` and a reason and its name is in the closed list the test enumerates (`Section.text`, the prose cells, `detail`, `summary`, `description`, `annotation`). | Test (TC-040) |
-| FR-005-AC-4 | Retired (2026-12-20): the Python reference mapping that built these records and the Python `jsonschema` run over them were removed with the module's Python tooling; no engine builds an ISO record from Markdown until agent-ix/quire-rs#393, and a consumer that builds one validates it against `schemas/<Model>.json` itself. The criterion was: for each of the nine skeletons, the record built by the FR-007 reference mapping validates against the type's schema; a record with one extra property, one required section removed, a `line: 0`, an empty typed table, or a `status` outside its pattern fails schema validation naming the JSON path. | Inspection |
+| FR-005-AC-4 | Retired (2026-12-20): the Python reference mapping that built these records and the Python `jsonschema` run over them were removed with the module's Python tooling; no engine builds an ISO record from Markdown until agent-ix/quire-rs#393, and a consumer that builds one validates it against `schemas/<Model>.json` itself. The criterion was: for each of the nine templates, the record built by the FR-007 reference mapping validates against the type's schema; a record with one extra property, one required section removed, a `line: 0`, an empty typed table, or a `status` outside its pattern fails schema validation naming the JSON path. | Inspection |
 | FR-005-AC-5 | `make schemas-check` exits 0 on the committed tree, and exits non-zero naming the file after any one emitted schema is edited by a single byte. | Test (TC-042) |
 | FR-005-AC-6 | No emitted schema property is named `result`, `outcome`, `passed`, `failed`, `run`, `executedAt`, or `evidence`, and the `TC.json` description carries the sentence `execution results (pass/fail, run time, evidence) are not modelled`. | Test (TC-043) |
 | FR-005-AC-8 | Every emitted object schema declares its properties inline (no `allOf`, `oneOf`, `anyOf`, or `$ref` at the object's top level except the `anyOf` of a nullable scalar), so `unevaluatedProperties` and `additionalProperties` agree (amended 2026-12-20: the Python `jsonschema` run over the golden records and the TC-045 mutations was removed with the Python tooling; see FR-005-AC-4). | Inspection (TC-060) |

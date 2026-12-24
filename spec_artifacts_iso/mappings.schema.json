@@ -93,7 +93,7 @@
       "additionalProperties": false,
       "required": [
         "schema",
-        "skeleton",
+        "template",
         "example",
         "authority",
         "round_trip",
@@ -105,9 +105,9 @@
           "type": "string",
           "pattern": "^schemas/[A-Za-z]+\\.json$"
         },
-        "skeleton": {
+        "template": {
           "type": "string",
-          "pattern": "^skeletons/[a-z-]+\\.md$"
+          "pattern": "^templates/[a-z-]+\\.md$"
         },
         "example": {
           "type": "string",

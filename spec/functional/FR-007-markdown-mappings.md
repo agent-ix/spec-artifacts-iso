@@ -65,7 +65,7 @@ this module's (agent-ix/quire-rs#393, and see `spec.md` Out of Scope).
 - `spec_artifacts_iso/mappings.schema.json`: the JSON Schema the mapping file
   itself validates against, so a malformed mapping is a schema error rather
   than a reader's surprise.
-- The nine authoring skeletons under `spec_artifacts_iso/skeletons/`.
+- The nine authoring templates under `spec_artifacts_iso/templates/`.
 - The emitted schemas of [FR-005](./FR-005-semantic-data-schemas.md), which fix
   the property set every mapping entry must name.
 - The quoin mapping conventions for typed tables and clauses (quoin FR-071,
@@ -76,7 +76,7 @@ this module's (agent-ix/quire-rs#393, and see `spec.md` Out of Scope).
 
 - `spec_artifacts_iso/mappings.yaml` and `spec_artifacts_iso/mappings.schema.json`,
   both shipped with the module in the npm payload.
-- One golden record per skeleton at `spec_artifacts_iso/examples/<type>.record.json`,
+- One golden record per template at `spec_artifacts_iso/examples/<type>.record.json`,
   also shipped in the npm payload. The records were built by the reference
   mapping before its removal and are kept as published data.
 - Retired (2026-12-20): the reference mapping implementation in the module's
@@ -85,10 +85,10 @@ this module's (agent-ix/quire-rs#393, and see `spec.md` Out of Scope).
   `mappings.yaml`. Quire extracts the `## Invariants` clauses itself
   (`quire extract --semantic`), and the clause criteria below are checked
   against it.
-- The FR skeleton extended with an optional `## Invariants` section showing the
+- The FR template extended with an optional `## Invariants` section showing the
   `ocl-clause` form (`### <clauseId>` followed by one ```` ```ocl ```` fence),
   and the FR archetype's asserts extended with the matching `invariants`
-  locator so that the FR-002-AC-6 and FR-002-AC-7 skeleton/assert parity checks
+  locator so that the FR-002-AC-6 and FR-002-AC-7 template/assert parity checks
   (TC-009, TC-010) keep passing in both directions.
 
 ## Behavior
@@ -192,7 +192,7 @@ Round-trip policy:
 
 Golden records:
 
-- A mapping that follows `mappings.yaml` SHALL produce, for each skeleton, the
+- A mapping that follows `mappings.yaml` SHALL produce, for each template, the
   record committed under `examples/`, byte-for-byte after canonical JSON
   serialization (sorted keys, two-space indent, trailing newline).
 - Every property of every emitted model SHALL have exactly one entry in
@@ -212,8 +212,8 @@ Golden records:
 | ID | Criteria | Verification |
 |----|----------|--------------|
 | FR-007-AC-1 | Not exercised since 2026-12-20 (the Python check was removed; no Quire command reads `mappings.yaml`): `mappings.yaml` validates against `mappings.schema.json`, declares every property of every exported model exactly once, names no undeclared property, uses only the eight mapping kinds the manifest lists, and each `table`/`typed-table` column list equals the locator's `assert.columns`. | Test (TC-052) |
-| FR-007-AC-2 | Retired (2026-12-20): the reference mapping was removed with the module's Python tooling, so no test builds a record from a skeleton. The criterion was: for each of the nine skeletons the reference mapping produces a record equal to `examples/<type>.record.json` and that record validates against `schemas/<Model>.json`. | Inspection |
-| FR-007-AC-3 | Not exercised since 2026-12-20 (the reference mapping was removed): the FR skeleton's `## Acceptance Criteria` rows map to `AcceptanceCriterion` objects whose `verification` is a plain method cell — `method: Test`/`method: Inspection` with no `annotation` and `testRefs: []`, since a criterion binds to its tests by criterion id, not a cell annotation — and the `## Constraints` row maps to a `Constraint` with `type: Security` and a `validation` of the same `Verification` shape (`method: Integration Test`, no `annotation`, `testRefs: []`). The split still parses an annotated cell (`Test (TC-035, TC-036)` splits into `method: Test`, `annotation: TC-035, TC-036`, `testRefs: [TC-035, TC-036]`) for a caller that still authors one; no skeleton does. | Test (TC-053) |
+| FR-007-AC-2 | Retired (2026-12-20): the reference mapping was removed with the module's Python tooling, so no test builds a record from a template. The criterion was: for each of the nine templates the reference mapping produces a record equal to `examples/<type>.record.json` and that record validates against `schemas/<Model>.json`. | Inspection |
+| FR-007-AC-3 | Not exercised since 2026-12-20 (the reference mapping was removed): the FR template's `## Acceptance Criteria` rows map to `AcceptanceCriterion` objects whose `verification` is a plain method cell — `method: Test`/`method: Inspection` with no `annotation` and `testRefs: []`, since a criterion binds to its tests by criterion id, not a cell annotation — and the `## Constraints` row maps to a `Constraint` with `type: Security` and a `validation` of the same `Verification` shape (`method: Integration Test`, no `annotation`, `testRefs: []`). The split still parses an annotated cell (`Test (TC-035, TC-036)` splits into `method: Test`, `annotation: TC-035, TC-036`, `testRefs: [TC-035, TC-036]`) for a caller that still authors one; no template does. | Test (TC-053) |
 | FR-007-AC-4 | `quire extract --semantic` maps the FR `## Invariants` clause to a `ClauseRef` with `language: ocl`, `clauseId` equal to the `###` heading and a `sourceSpan` whose `startLine`/`endLine` are the fence lines, and carries the fence body byte for byte beside it (`clauseText`); a `### not-an-identifier` heading, a ```` ```tla ```` fence, a second fence under one heading, a repeated `clauseId`, a fence owned by no `###` heading, and a `###` clause heading that owns no fence each refuse the extraction with their `semantic.clause-*` code; a prose `## Invariants` with no fence yields no clause and no diagnostic (amended 2026-12-20: was the Python reference mapping, which also passed over a clause heading without a fence and named lines; Quire refuses that heading and names codes). | Test (TC-051) |
 | FR-007-AC-6 | A row id with the wrong prefix, a duplicated level-2 heading, and a `## Story` without the As-a/I-want/So-that grammar each fail `quire validate --strict` naming the line, and all failures present in one document are reported together (amended 2026-12-20: was the Python reference mapping; Quire reports neither a row id repeated in one table nor an empty `Verification` cell, so those two cases are no longer exercised). | Test (TC-045) |
 | FR-007-AC-7 | Not exercised since 2026-12-20 (the Python check was removed): `section` and `ocl-clause` properties carry `lossless: true` and `table`, `typed-table`, `list`, `token`, and `frontmatter` properties carry `lossless: false` in `mappings.yaml`; every model records `authority: markdown` and `round_trip: derived`; and every model records the frontmatter keys its mapping drops. | Test (TC-052) |
@@ -221,5 +221,5 @@ Golden records:
 
 ## Dependencies
 
-- **Upstream**: [FR-005](./FR-005-semantic-data-schemas.md), [FR-002](./FR-002-unified-archetype-validation.md) (the locators and skeletons), quoin FR-071/FR-072 (typed-table and clause conventions), quire-rs FR-008 (byte-exact section slicing), quire-rs FR-071 (span convention)
+- **Upstream**: [FR-005](./FR-005-semantic-data-schemas.md), [FR-002](./FR-002-unified-archetype-validation.md) (the locators and templates), quoin FR-071/FR-072 (typed-table and clause conventions), quire-rs FR-008 (byte-exact section slicing), quire-rs FR-071 (span convention)
 - **Downstream**: agent-ix/quire-contract-ir#52 (ISO frontend consumes the mapping and the golden records), agent-ix/filament-core-data#36 (generated-language fixtures), agent-ix/quire-rs#393 (the engine-side extractor that would build this record in production)

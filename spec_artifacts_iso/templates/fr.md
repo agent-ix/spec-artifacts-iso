@@ -6,7 +6,7 @@ relationships:
   - target: "ix://agent-ix/example/US-001"
     type: "satisfies"
 ---
-<!-- FR authoring skeleton (spec-artifacts-iso). Fill every section with
+<!-- FR authoring template (spec-artifacts-iso). Fill every section with
      substantive content. Contract (manifest body_extraction asserts):
      - REQUIRED (level 2): Description, Acceptance Criteria (with table).
      - OPTIONAL (level 2): Inputs, Outputs, Behavior, Constraints,

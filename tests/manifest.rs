@@ -4,7 +4,7 @@
 //!   the field, so a broken vocabulary entry cannot load partially; the
 //!   unedited copy is the control.
 //! - A copy without the `semantic` block and the `data_schema` references (the
-//!   legacy form) still validates every skeleton: the additions are additive.
+//!   legacy form) still validates every template: the additions are additive.
 
 mod support;
 
@@ -25,7 +25,7 @@ fn manifest() -> String {
 /// A copy of the module payload Quire loads, carrying `manifest`.
 fn module_copy(name: &str, manifest: &str) -> PathBuf {
     let dir = scratch(name).join("spec_artifacts_iso");
-    for sub in ["schemas", "skeletons"] {
+    for sub in ["schemas", "templates"] {
         copy_tree(&module().join(sub), &dir.join(sub));
     }
     fs::write(dir.join("manifest.yaml"), manifest).expect("write manifest");
@@ -41,9 +41,9 @@ fn validate(module: &Path, document: &Path) -> Output {
         .unwrap_or_else(|e| panic!("{}: {e}; run `make modules`", quire().display()))
 }
 
-fn skeletons() -> Vec<PathBuf> {
-    let mut paths: Vec<PathBuf> = fs::read_dir(module().join("skeletons"))
-        .expect("skeletons/")
+fn templates() -> Vec<PathBuf> {
+    let mut paths: Vec<PathBuf> = fs::read_dir(module().join("templates"))
+        .expect("templates/")
         .map(|entry| entry.expect("entry").path())
         .collect();
     paths.sort();
@@ -53,7 +53,7 @@ fn skeletons() -> Vec<PathBuf> {
 /// Implements: FR-004-AC-5 (TC-021).
 #[test]
 fn an_edge_type_without_a_category_is_refused() {
-    let fr = module().join("skeletons/fr.md");
+    let fr = module().join("templates/fr.md");
     let control = module_copy("control", &manifest());
     assert!(
         validate(&control, &fr).status.success(),
@@ -81,7 +81,7 @@ fn an_edge_type_without_a_category_is_refused() {
 
 /// Implements: FR-006-AC-7, FR-006-CON-1 (TC-046).
 #[test]
-fn the_legacy_manifest_without_semantic_additions_validates_every_skeleton() {
+fn the_legacy_manifest_without_semantic_additions_validates_every_template() {
     let current = manifest();
     let start = current.find("\nsemantic:\n").expect("the semantic block") + 1;
     assert!(
@@ -106,7 +106,7 @@ fn the_legacy_manifest_without_semantic_additions_validates_every_skeleton() {
     }
     assert_eq!(removed, 9, "one data_schema reference per exported type");
     let copy = module_copy("legacy", &legacy);
-    for path in skeletons() {
+    for path in templates() {
         let output = validate(&copy, &path);
         assert!(
             output.status.success(),

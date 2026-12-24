@@ -6,7 +6,7 @@ relationships:
   - target: "ix://agent-ix/example/StR-001"
     type: "traces_to"
 ---
-<!-- US authoring skeleton (spec-artifacts-iso). ISO/IEC/IEEE 29148 user story.
+<!-- US authoring template (spec-artifacts-iso). ISO/IEC/IEEE 29148 user story.
      Fill every section with substantive content. Contract (manifest
      body_extraction asserts):
      - REQUIRED (level 2): Story — must follow the

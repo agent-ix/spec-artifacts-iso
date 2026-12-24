@@ -73,7 +73,7 @@ scalar ValidationCriterionId extends string;
 scalar SuccessCriterionId extends string;
 
 /** A test-case reference the split extracts from an annotated verification
- * cell, e.g. `TC-035` out of `Test (TC-035)` — a cell shape no skeleton
+ * cell, e.g. `TC-035` out of `Test (TC-035)` — a cell shape no template
  * authors, kept for a caller that still annotates one. */
 @pattern("^TC-[0-9]+$")
 scalar TestCaseRef extends string;
@@ -211,7 +211,7 @@ model Relationship {
 
 /**
  * A verification or validation cell split by the `typed-table` mapping. The
- * skeletons author a plain cell — `Test` is `method: Test`, `testRefs: []`,
+ * templates author a plain cell — `Test` is `method: Test`, `testRefs: []`,
  * no `annotation`. A cell still carrying parentheses splits into `method`,
  * `annotation` (the text between the first `(` and the last `)` verbatim, so
  * no byte of the authored cell is dropped), and `testRefs` (the `TC-nnn`

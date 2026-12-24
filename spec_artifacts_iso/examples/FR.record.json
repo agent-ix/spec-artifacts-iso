@@ -59,8 +59,8 @@
       "sourceSpan": {
         "endColumn": 3,
         "endLine": 102,
-        "path": "spec_artifacts_iso/skeletons/fr.md",
-        "sourceIdentity": "ix://agent-ix/spec-artifacts-iso/skeletons",
+        "path": "spec_artifacts_iso/templates/fr.md",
+        "sourceIdentity": "ix://agent-ix/spec-artifacts-iso/templates",
         "startColumn": 1,
         "startLine": 98
       }
@@ -72,9 +72,9 @@
     "text": "\n- Accepted artifact persisted to the store\n- Rejection error carrying the declared/computed digest pair\n\n"
   },
   "provenance": {
-    "digest": "sha256:5c10731f6764143683017a8522e3450e664d7fab315ef8f9a4e83aaf1e93b3e8",
-    "path": "spec_artifacts_iso/skeletons/fr.md",
-    "sourceIdentity": "ix://agent-ix/spec-artifacts-iso/skeletons"
+    "digest": "sha256:ecbaa6787722083f3efbcee826ce945c6725e6440db09ef350c3d855ab6f4618",
+    "path": "spec_artifacts_iso/templates/fr.md",
+    "sourceIdentity": "ix://agent-ix/spec-artifacts-iso/templates"
   },
   "relationships": [
     {

@@ -31,11 +31,11 @@ the frontmatter JSON Schema and the canonical-body asserts.
 A build of quire-rs exposing `Registry::load_module` and `validate_document` (and
 the `quire validate` CLI) is available, and this Module's `spec_artifacts_iso/`
 source tree is present so the `master-requirements` archetype, its frontmatter
-schema, and its skeleton (`skeletons/spec.md`) can be loaded.
+schema, and its template (`templates/spec.md`) can be loaded.
 
 ## Inputs
 
-The `master-requirements` skeleton (`skeletons/spec.md`) filled with substantive
+The `master-requirements` template (`templates/spec.md`) filled with substantive
 content (a conformant master spec), plus mutated copies: frontmatter with
 `component_type` removed and with non-kebab values (`"Fast API Service"`,
 `React_Lib`, `""`); body copies with `## References` deleted, the `## Purpose`
@@ -48,7 +48,7 @@ Each step performs one discrete action and has its own success criterion.
 
 1. Load this Module via quire-rs `Registry::load_module` against `spec_artifacts_iso/`.
    - IT-003-SC-01: the `master-requirements` archetype loads with its frontmatter schema.
-2. Take the `master-requirements` skeleton filled with substantive content and run
+2. Take the `master-requirements` template filled with substantive content and run
    `validate_document("master-requirements", doc_text)`.
    - IT-003-SC-02: `is_valid == true` with no errors.
 3. Mutate the frontmatter and re-validate: (a) remove `component_type`; (b) set

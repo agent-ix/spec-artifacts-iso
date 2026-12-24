@@ -15,7 +15,7 @@ relationships:
     cardinality: "1:1"
 security_critical: false
 ---
-<!-- Master-requirements authoring skeleton (spec-artifacts-iso). One generic
+<!-- Master-requirements authoring template (spec-artifacts-iso). One generic
      shape for every component_type; component-type variation lives in the OTHER
      artifacts (which FRs/NFRs exist), not here. Contract (manifest body_extraction
      asserts):
