@@ -6,7 +6,7 @@ relationships:
   - target: "ix://agent-ix/example/FR-001"
     type: "verifies"
 ---
-<!-- IT authoring skeleton (spec-artifacts-iso). ISO/IEC/IEEE 29119 integration
+<!-- IT authoring template (spec-artifacts-iso). ISO/IEC/IEEE 29119 integration
      test. Fill every section with substantive content. Contract (manifest
      body_extraction asserts):
      - REQUIRED (level 2): Objective, Target Integration, Preconditions,

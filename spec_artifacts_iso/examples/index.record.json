@@ -17,8 +17,8 @@
   "okfVersion": "0.1",
   "provenance": {
     "digest": "sha256:9972afe51b656a24fcd4e78976125db3d10006c37c5e9af5db5d0e513e87a497",
-    "path": "spec_artifacts_iso/skeletons/index.md",
-    "sourceIdentity": "ix://agent-ix/spec-artifacts-iso/skeletons"
+    "path": "spec_artifacts_iso/templates/index.md",
+    "sourceIdentity": "ix://agent-ix/spec-artifacts-iso/templates"
   },
   "title": "Functional Requirements",
   "type": "index"

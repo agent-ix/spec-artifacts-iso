@@ -7,7 +7,7 @@ relationships:
   - target: "ix://agent-ix/example/FR-001"
     type: "constrains"
 ---
-<!-- NFR authoring skeleton (spec-artifacts-iso). Fill every section with
+<!-- NFR authoring template (spec-artifacts-iso). Fill every section with
      substantive content. Contract (manifest body_extraction asserts):
      - REQUIRED (level 2): Statement, Measurement and Evaluation (with
        table), Verification.

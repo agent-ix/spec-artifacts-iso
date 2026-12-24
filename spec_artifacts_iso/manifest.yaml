@@ -1,7 +1,7 @@
 manifest_version: 1.0.0
 name: spec-artifacts-iso
 version: 0.3.0
-description: "Filament Module: ISO-style spec artifacts (FR, NFR, StR, US, IT, TC) — unified-shape archetypes (frontmatter schema + body_extraction asserts) validated by quire-rs; per-archetype authoring skeletons are the source of truth (no render templates); iso-spec-core grammar"
+description: "Filament Module: ISO-style spec artifacts (FR, NFR, StR, US, IT, TC) — unified-shape archetypes (frontmatter schema + body_extraction asserts) validated by quire-rs; per-archetype authoring templates are the source of truth (no render templates); iso-spec-core grammar"
 archetypes:
 - kind: spec
   name: Spec
@@ -204,7 +204,7 @@ artifact_types:
           required: true
           assert:
             level: 2
-        # FR-006: the optional `## Invariants` section the FR skeleton carries.
+        # FR-006: the optional `## Invariants` section the FR template carries.
         # Each `### <clauseId>` subsection holds exactly one ```ocl fence; the
         # clause text is never parsed here — FR-007's `ocl-clause` mapping fills
         # the FR record's `invariants?: ClauseRef[]`.
@@ -777,7 +777,7 @@ lint_rules:
 # `Test` stays legitimate (operational test and evaluation) and is not
 # excluded.
 # US drift. A user story carries `## Acceptance Examples (Illustrative)` and its
-# skeleton says outright that nothing in it is binding or verification criteria.
+# template says outright that nothing in it is binding or verification criteria.
 # Repos that authored `## Acceptance Criteria` on a US invented a heading no
 # template offers, and downstream tooling read those cells as though they were
 # binding — which is how improvised US cells reached downstream

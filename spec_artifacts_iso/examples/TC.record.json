@@ -11,9 +11,9 @@
   },
   "id": "TC-001",
   "provenance": {
-    "digest": "sha256:89c949f950c849c5a3991e8632102358786fa5e576ce0dc30b3599b011c86de3",
-    "path": "spec_artifacts_iso/skeletons/tc.md",
-    "sourceIdentity": "ix://agent-ix/spec-artifacts-iso/skeletons"
+    "digest": "sha256:37350656943e4d37118b216259047747b6e050200fd489a6dfb9989e31095516",
+    "path": "spec_artifacts_iso/templates/tc.md",
+    "sourceIdentity": "ix://agent-ix/spec-artifacts-iso/templates"
   },
   "relationships": [
     {

@@ -1,10 +1,10 @@
-//! The shipped skeletons are valid documents of this module on their own.
+//! The shipped templates are valid documents of this module on their own.
 //!
-//! - Each `skeletons/<name>.md` passes single-document `quire validate
+//! - Each `templates/<name>.md` passes single-document `quire validate
 //!   --strict` against this module and nothing else, and `quire extract`
 //!   yields a record from it. The valid corpus holds the same documents under
 //!   their ISO paths, less the authoring comment, with the links they need.
-//! - The master-requirements skeleton validates for every component type: one
+//! - The master-requirements template validates for every component type: one
 //!   generic shape serves them all.
 
 mod support;
@@ -19,9 +19,9 @@ fn module() -> PathBuf {
     root().join("spec_artifacts_iso")
 }
 
-fn skeletons() -> Vec<PathBuf> {
-    let mut paths: Vec<PathBuf> = fs::read_dir(module().join("skeletons"))
-        .expect("skeletons/")
+fn templates() -> Vec<PathBuf> {
+    let mut paths: Vec<PathBuf> = fs::read_dir(module().join("templates"))
+        .expect("templates/")
         .map(|entry| entry.expect("entry").path())
         .collect();
     paths.sort();
@@ -48,22 +48,22 @@ fn text(output: &Output) -> String {
 
 /// Implements: FR-002-AC-5, FR-003-AC-3, FR-006-AC-3 (TC-012, TC-048).
 #[test]
-fn every_skeleton_validates_alone_under_strict() {
+fn every_template_validates_alone_under_strict() {
     let mut failures = Vec::new();
-    for path in skeletons() {
+    for path in templates() {
         let output = run(&["validate", "--strict"], &path);
         if !output.status.success() {
             failures.push(format!("{}:\n{}", path.display(), text(&output)));
         }
     }
-    assert_eq!(skeletons().len(), 9, "one skeleton per exported archetype");
+    assert_eq!(templates().len(), 9, "one template per exported archetype");
     assert!(failures.is_empty(), "{}", failures.join("\n"));
 }
 
 /// Implements: IT-002-AC-3 (TC-016).
 #[test]
-fn every_skeleton_extracts_a_record() {
-    for path in skeletons() {
+fn every_template_extracts_a_record() {
+    for path in templates() {
         let output = run(&["extract"], &path);
         assert!(output.status.success(), "{}", text(&output));
         let parsed: serde_json::Value =
@@ -83,18 +83,18 @@ fn every_skeleton_extracts_a_record() {
 
 /// Implements: FR-003-CON-1 (TC-085).
 #[test]
-fn the_master_skeleton_validates_for_each_component_type() {
-    let skeleton = fs::read_to_string(module().join("skeletons/spec.md")).expect("spec.md");
+fn the_master_template_validates_for_each_component_type() {
+    let template = fs::read_to_string(module().join("templates/spec.md")).expect("spec.md");
     let dir = scratch("component-types");
     for component in ["library", "service", "react-application"] {
-        let line = skeleton
+        let line = template
             .lines()
             .find(|line| line.starts_with("component_type:"))
             .expect("component_type line");
         let document = dir.join(format!("{component}.md"));
         fs::write(
             &document,
-            skeleton.replacen(line, &format!("component_type: {component}"), 1),
+            template.replacen(line, &format!("component_type: {component}"), 1),
         )
         .expect("write variant");
         let output = run(&["validate", "--strict"], &document);
@@ -105,9 +105,9 @@ fn the_master_skeleton_validates_for_each_component_type() {
 
 /// Implements: FR-009-AC-12 (TC-077).
 #[test]
-fn no_skeleton_assigns_a_software_safety_class() {
-    for path in skeletons() {
-        let text = fs::read_to_string(&path).expect("skeleton");
+fn no_template_assigns_a_software_safety_class() {
+    for path in templates() {
+        let text = fs::read_to_string(&path).expect("template");
         assert!(
             !text.contains("software_safety_class"),
             "{} assigns a software safety class",
