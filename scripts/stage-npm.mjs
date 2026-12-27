@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Stage the Filament-module payload for npm packaging.
 //
-// Non-destructive: copies manifest.yaml + schemas/ + skeletons/ from the inner
+// Non-destructive: copies manifest.yaml + schemas/ + templates/ from the inner
 // `spec_*` Python package dir up to the repo root, so the published npm tarball
 // IS the module root (manifest.yaml at the top, schema refs resolve relative to
 // it). The inner dir remains the single source of truth; the staged copies are
@@ -55,7 +55,7 @@ const unstage = process.argv.includes("--unstage");
 const PAYLOAD = [
   "manifest.yaml",
   "schemas",
-  "skeletons",
+  "templates",
   "mappings.yaml",
   "mappings.schema.json",
   "examples",

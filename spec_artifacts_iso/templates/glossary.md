@@ -4,7 +4,7 @@ title: "Order Management Glossary"
 type: Glossary
 scope: order-management
 ---
-<!-- Glossary authoring skeleton (spec-artifacts-iso, FR-044). A project's
+<!-- Glossary authoring template (spec-artifacts-iso, FR-044). A project's
      Ubiquitous-Language vocabulary. Contract (manifest body_extraction
      asserts, validated by `quire validate`):
      - REQUIRED (level 2): Terms — a table with headers EXACTLY

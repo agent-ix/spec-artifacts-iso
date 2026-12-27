@@ -2,9 +2,9 @@
 
 [![Discord](https://img.shields.io/badge/Discord-Join%20us-5865F2?logo=discord&logoColor=white)](https://discord.gg/k8DVhuYBR2)
 
-> Filament Module: ISO-style spec artifacts (FR, NFR, StR, US, IT, TC) — unified-shape archetypes (frontmatter schema + body_extraction asserts) validated by quire-rs; per-archetype authoring skeletons are the source of truth (no render templates); iso-spec-core grammar
+> Filament Module: ISO-style spec artifacts (FR, NFR, StR, US, IT, TC) — unified-shape archetypes (frontmatter schema + body_extraction asserts) validated by quire-rs; per-archetype authoring templates are the source of truth (no render templates); iso-spec-core grammar
 
-An Agent-IX Filament module loaded by [`quire-cli`](https://github.com/agent-ix/quire-cli) and [`quoin`](https://github.com/agent-ix/quoin). The module path is `spec_artifacts_iso`: a `manifest.yaml`, per-kind authoring `skeletons/`, and frontmatter `schemas/`. It contributes doc-backed `archetypes` and `artifact_types` (ISO-style requirement artifacts) — no embedded `object_types`.
+An Agent-IX Filament module loaded by [`quire-cli`](https://github.com/agent-ix/quire-cli) and [`quoin`](https://github.com/agent-ix/quoin). The module path is `spec_artifacts_iso`: a `manifest.yaml`, per-kind authoring `templates/`, and frontmatter `schemas/`. It contributes doc-backed `archetypes` and `artifact_types` (ISO-style requirement artifacts) — no embedded `object_types`.
 
 ## Installing quire-cli
 
@@ -19,7 +19,7 @@ See https://github.com/agent-ix/quire-cli#install for details.
 ## Install this module via npm
 
 This module is also published as a config-only npm package: `@agent-ix/spec-artifacts-iso`.
-The package root **is** the Filament module (`manifest.yaml` + schemas/skeletons),
+The package root **is** the Filament module (`manifest.yaml` + schemas/templates),
 so it works directly as a `--module` target or via quoin's `package:` source.
 
 ```bash
@@ -56,7 +56,7 @@ The `Spec` archetype (kind `spec`) is a doc-backed container that holds ISO-styl
 ```bash
 quoin plugin install path:../spec-artifacts-iso   # bundled root module; shown for completeness
 quoin catalog list                                # list available artifact kinds
-quoin catalog show FR                             # inspect the FR skeleton + schema
+quoin catalog show FR                             # inspect the FR template + schema
 quoin write . --types FR,NFR                      # scaffold new artifacts
 quoin review                                      # validate + review the spec
 ```
@@ -66,7 +66,7 @@ See https://github.com/agent-ix/quoin.
 ### With quire-cli directly
 
 ```bash
-quire schema FR --module ./spec_artifacts_iso                    # show the FR authoring skeleton/schema
+quire schema FR --module ./spec_artifacts_iso                    # show the FR authoring template/schema
 quire validate spec/**/*.md --module ./spec_artifacts_iso        # validate Markdown artifacts
 quire extract spec/functional/FR-001.md --module ./spec_artifacts_iso --archetype FR
 ```
@@ -114,10 +114,10 @@ See https://github.com/agent-ix/quire-cli#usage-instructions.
 - `spec_artifacts_iso/manifest.yaml` is written by hand: the archetypes and
   their extraction locators, the edge and role vocabulary, the `semantic`
   block and the `data_schema` references.
-- `spec_artifacts_iso/skeletons/` holds one authoring skeleton per archetype.
+- `spec_artifacts_iso/templates/` holds one authoring template per archetype.
 - `spec_artifacts_iso/mappings.yaml` (with `mappings.schema.json`) declares how
   a document fills each record field, and `examples/<type>.record.json` holds
-  one golden record per skeleton. Both are published data; nothing in this
+  one golden record per template. Both are published data; nothing in this
   repository builds a record from Markdown.
 
 The npm package carries exactly these, plus `semantic/main.tsp`; no test or
@@ -143,9 +143,9 @@ make pack           # npm pack --dry-run
 `tests/fixtures/valid/` (one repository, `agent-ix/example`, named in
 `tests/fixtures/repos.txt`) with `quire validate --okf --strict` and expects no
 findings; each case in `invalid/<case>/` replaces one of those files and must
-raise every diagnostic its `expected-diagnostic.txt` names. `skeletons`
-validates and extracts each shipped skeleton on its own. `contract` holds the
-input contract Quire reads (`quire schema`) against the skeletons.
+raise every diagnostic its `expected-diagnostic.txt` names. `templates`
+validates and extracts each shipped template on its own. `contract` holds the
+input contract Quire reads (`quire schema`) against the templates.
 `manifest` checks how Quire treats edited copies of the manifest, and
 `records` checks the `## Invariants` clauses `quire extract --semantic` reads.
 The Cargo package is test-only: it is never published and is not in the npm
@@ -159,5 +159,5 @@ cross-module integration test.
 To add a rule, add the document to `valid/` if it needs one, then one
 `invalid/<case>/` holding only the changed file and the diagnostic it must
 raise. CI (`.github/workflows/ci.yml`) runs the same targets and is
-dispatched manually. `make bench` times `quire extract` over the FR skeleton
+dispatched manually. `make bench` times `quire extract` over the FR template
 with `hyperfine`.

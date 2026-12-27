@@ -81,8 +81,8 @@ among related requirements; a person authors it.
 | FR-009-AC-8 | No frontmatter or record schema carries a `default` for any of the three fields. | Inspection |
 | FR-009-AC-9 | `mappings.yaml` maps `softwareSafetyClass`, `softwareSafetyClassAssignedBy` and `softwareSafetyClassRationale` for `FR`, `NFR`, `StR` and `US` with `kind: frontmatter`, `source: {key: <snake_case key>}`, `lossless: false`, as FR-007 maps `criticality`; a document without the keys yields a record without them. | Test |
 | FR-009-AC-10 | A document carrying `criticality: high` and `software_safety_class: class-1`, and one carrying `criticality: low` and `software_safety_class: class-3`, each with a non-empty assigner and rationale, both pass `quire validate`. | Test |
-| FR-009-AC-11 | No schema, mapping or skeleton in the module refers to `criticality` from a class property or to a class property from `criticality`. | Inspection |
-| FR-009-AC-12 | No skeleton under `skeletons/` carries any of the three fields. | Inspection |
+| FR-009-AC-11 | No schema, mapping or template in the module refers to `criticality` from a class property or to a class property from `criticality`. | Inspection |
+| FR-009-AC-12 | No template under `templates/` carries any of the three fields. | Inspection |
 | FR-009-AC-13 | A document with `software_safety_class` and no `software_safety_class_rationale`, one with no `software_safety_class_assigned_by`, and one with an empty-string assigner or rationale each fail `quire validate` naming the missing or empty field; a document with an assigner or rationale and no `software_safety_class` fails naming `software_safety_class`. | Test |
 | FR-009-AC-14 | The manifest declares a `traceability.carried_fields` entry ([quire-rs FR-090](ix://agent-ix/quire-rs/FR-090)) with `name` and `key` `software_safety_class` and `from` `StR`, `US`, `FR`, `NFR`, and none for `criticality`. This module owns the entry. It lands after the engine accepts `carried_fields` (quire-rs FR-090), because an engine that does not know the key rejects the manifest. | Test |
 

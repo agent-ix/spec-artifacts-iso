@@ -37,8 +37,8 @@ kinds:
 # TC-044). `source_identity` is caller-supplied data, never synthesized by the
 # mapping (FR-007 Behavior).
 golden_records:
-  source_identity: "ix://agent-ix/spec-artifacts-iso/skeletons"
-  path_prefix: spec_artifacts_iso/skeletons
+  source_identity: "ix://agent-ix/spec-artifacts-iso/templates"
+  path_prefix: spec_artifacts_iso/templates
   serialization: sorted keys, two-space indent, trailing newline
 
 # The parse and split rules the entries below name. Each is a closed rule of
@@ -76,7 +76,7 @@ models:
   # ---------------------------------------------------------------------------
   FR:
     schema: schemas/FR.json
-    skeleton: skeletons/fr.md
+    template: templates/fr.md
     example: examples/FR.record.json
     authority: markdown
     round_trip: derived
@@ -193,7 +193,7 @@ models:
   # ---------------------------------------------------------------------------
   NFR:
     schema: schemas/NFR.json
-    skeleton: skeletons/nfr.md
+    template: templates/nfr.md
     example: examples/NFR.record.json
     authority: markdown
     round_trip: derived
@@ -301,7 +301,7 @@ models:
   # ---------------------------------------------------------------------------
   StR:
     schema: schemas/StR.json
-    skeleton: skeletons/str.md
+    template: templates/str.md
     example: examples/StR.record.json
     authority: markdown
     round_trip: derived
@@ -415,7 +415,7 @@ models:
   # ---------------------------------------------------------------------------
   US:
     schema: schemas/US.json
-    skeleton: skeletons/us.md
+    template: templates/us.md
     example: examples/US.record.json
     authority: markdown
     round_trip: derived
@@ -519,7 +519,7 @@ models:
   # ---------------------------------------------------------------------------
   IT:
     schema: schemas/IT.json
-    skeleton: skeletons/it.md
+    template: templates/it.md
     example: examples/IT.record.json
     authority: markdown
     round_trip: derived
@@ -618,7 +618,7 @@ models:
   # ---------------------------------------------------------------------------
   TC:
     schema: schemas/TC.json
-    skeleton: skeletons/tc.md
+    template: templates/tc.md
     example: examples/TC.record.json
     authority: markdown
     round_trip: derived
@@ -675,7 +675,7 @@ models:
   # ---------------------------------------------------------------------------
   master-requirements:
     schema: schemas/MasterRequirements.json
-    skeleton: skeletons/spec.md
+    template: templates/spec.md
     example: examples/master-requirements.record.json
     authority: markdown
     round_trip: derived
@@ -774,7 +774,7 @@ models:
   # ---------------------------------------------------------------------------
   index:
     schema: schemas/Index.json
-    skeleton: skeletons/index.md
+    template: templates/index.md
     example: examples/index.record.json
     authority: markdown
     round_trip: derived
@@ -813,7 +813,7 @@ models:
   # ---------------------------------------------------------------------------
   Glossary:
     schema: schemas/Glossary.json
-    skeleton: skeletons/glossary.md
+    template: templates/glossary.md
     example: examples/Glossary.record.json
     authority: markdown
     round_trip: derived

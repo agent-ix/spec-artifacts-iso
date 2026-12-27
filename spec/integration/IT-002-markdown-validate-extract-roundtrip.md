@@ -30,11 +30,11 @@ extraction.
 
 A build of quire-rs exposing `Registry::load_module`, `validate_document`, and
 extraction is available, and this Module's `spec_artifacts_iso/` source tree
-(manifest, schemas, skeletons) is present so the eight archetypes can be loaded.
+(manifest, schemas, templates) is present so the eight archetypes can be loaded.
 
 ## Inputs
 
-For each archetype, its authoring skeleton filled with substantive content (a
+For each archetype, its authoring template filled with substantive content (a
 conformant artifact), plus three deliberately mutated copies (a deleted required
 section, a changed Acceptance-Criteria column header, and a renumbered AC id) and
 one copy carrying a duplicate heading at the same level.
@@ -45,7 +45,7 @@ Each step performs one discrete action and has its own success criterion.
 
 1. Load this Module via quire-rs `Registry::load_module` against `spec_artifacts_iso/`.
    - IT-002-SC-01: the Module loads with its eight archetypes registered.
-2. For each archetype, take its authoring skeleton filled with substantive
+2. For each archetype, take its authoring template filled with substantive
    content and run `validate_document(archetype, doc_text)`.
    - IT-002-SC-02: `is_valid == true` with no errors for every archetype.
 3. Mutate the artifact three ways and re-validate, asserting a line-numbered
@@ -60,7 +60,7 @@ Each step performs one discrete action and has its own success criterion.
 
 ## Expected Results
 
-Every conformant skeleton validates with no errors; each documented mutation
+Every conformant template validates with no errors; each documented mutation
 fails with its expected reason and a line number; and extraction over the
 conformant artifact yields the record the archetype's `body_extraction` declares —
 demonstrating that validate and extract share one declaration.

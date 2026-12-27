@@ -14,6 +14,6 @@ make format         # cargo fmt
 
 Types live only in `spec_artifacts_iso/semantic/main.tsp`; never hand-edit the
 emitted `schemas/<Model>.json`. The manifest, the frontmatter schemas,
-`mappings.yaml` and the skeletons are hand-written. Tests are Rust
+`mappings.yaml` and the templates are hand-written. Tests are Rust
 (`tests/*.rs`) over the fixture corpus in `tests/fixtures/`. There is no Python
 in this repository.
