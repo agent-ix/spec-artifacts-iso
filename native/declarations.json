@@ -1,0 +1,22 @@
+{
+  "providers": {
+    "module": [
+      "spec_artifacts_iso/semantic/node_modules/@agent-ix/semantic-core/generated/json-schema"
+    ]
+  },
+  "samples": {
+    "artifact_types": {
+      "FR": { "record": "spec_artifacts_iso/examples/FR.record.json" },
+      "NFR": { "record": "spec_artifacts_iso/examples/NFR.record.json" },
+      "StR": { "record": "spec_artifacts_iso/examples/StR.record.json" },
+      "US": { "record": "spec_artifacts_iso/examples/US.record.json" },
+      "IT": { "record": "spec_artifacts_iso/examples/IT.record.json" },
+      "TC": { "record": "spec_artifacts_iso/examples/TC.record.json" },
+      "master-requirements": {
+        "record": "spec_artifacts_iso/examples/master-requirements.record.json"
+      },
+      "index": { "record": "spec_artifacts_iso/examples/index.record.json" },
+      "Glossary": { "record": "spec_artifacts_iso/examples/Glossary.record.json" }
+    }
+  }
+}
