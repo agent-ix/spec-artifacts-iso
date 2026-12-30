@@ -207,7 +207,7 @@ fn master_requirements_frontmatter_requires_a_kebab_case_component_type() {
 }
 
 /// Implements: FR-008-AC-1, FR-008-AC-8, FR-009-AC-1, FR-009-AC-8,
-/// FR-009-AC-11, FR-009-AC-13 (TC-066, TC-071, TC-076, TC-077).
+/// FR-009-AC-11, FR-009-AC-13, FR-011-AC-1 (TC-066, TC-071, TC-076, TC-077, TC-090).
 #[test]
 fn criticality_and_safety_class_are_optional_enumerations_with_no_default() {
     for archetype in ["FR", "NFR", "StR", "US"] {
@@ -218,11 +218,16 @@ fn criticality_and_safety_class_are_optional_enumerations_with_no_default() {
         assert_eq!(criticality["enum"], json!(["low", "medium", "high"]));
         let class = &properties["software_safety_class"];
         assert_eq!(class["enum"], json!(["class-1", "class-2", "class-3"]));
+        let level = &properties["safety_integrity_level"];
+        assert_eq!(level["enum"], json!(["sil-1", "sil-2", "sil-3", "sil-4"]));
         for key in [
             "criticality",
             "software_safety_class",
             "software_safety_class_assigned_by",
             "software_safety_class_rationale",
+            "safety_integrity_level",
+            "safety_integrity_level_assigned_by",
+            "safety_integrity_level_rationale",
         ] {
             assert!(!required.contains(&json!(key)), "{archetype}: {key}");
             assert!(
@@ -249,6 +254,12 @@ fn criticality_and_safety_class_are_optional_enumerations_with_no_default() {
                 ],
                 "software_safety_class_assigned_by": ["software_safety_class"],
                 "software_safety_class_rationale": ["software_safety_class"],
+                "safety_integrity_level": [
+                    "safety_integrity_level_assigned_by",
+                    "safety_integrity_level_rationale"
+                ],
+                "safety_integrity_level_assigned_by": ["safety_integrity_level"],
+                "safety_integrity_level_rationale": ["safety_integrity_level"],
             }),
             "{archetype}"
         );
@@ -521,4 +532,42 @@ fn each_template_matches_its_asserted_sections() {
         }
     }
     assert!(failures.is_empty(), "{}", failures.join("\n"));
+}
+
+/// Implements: FR-011-AC-5, FR-011-AC-6 (TC-093).
+#[test]
+fn the_integrity_level_reaches_the_records_and_is_carried_like_the_class() {
+    let module = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("spec_artifacts_iso");
+    let read = |file: &str| std::fs::read_to_string(module.join(file)).expect("module file");
+    for archetype in ["FR", "NFR", "StR", "US"] {
+        let schema: Value =
+            serde_json::from_str(&read(&format!("schemas/{archetype}.json"))).expect("schema");
+        for name in [
+            "safetyIntegrityLevel",
+            "safetyIntegrityLevelAssignedBy",
+            "safetyIntegrityLevelRationale",
+        ] {
+            assert!(
+                schema["properties"].get(name).is_some(),
+                "{archetype}: {name}"
+            );
+            assert!(
+                !schema["required"].to_string().contains(name),
+                "{archetype}: {name}"
+            );
+        }
+    }
+    let mappings = read("mappings.yaml");
+    for key in ["", "_assigned_by", "_rationale"] {
+        let source = format!("source: {{key: safety_integrity_level{key}}}");
+        assert_eq!(mappings.matches(&source).count(), 4, "{source}");
+    }
+    let manifest: Value = yaml_serde::from_str(&read("manifest.yaml")).expect("manifest");
+    let carried = manifest["traceability"]["carried_fields"]
+        .as_array()
+        .expect("carried_fields");
+    for name in ["software_safety_class", "safety_integrity_level"] {
+        let entry = json!({"name": name, "key": name, "from": ["StR", "US", "FR", "NFR"]});
+        assert!(carried.contains(&entry), "{name}");
+    }
 }

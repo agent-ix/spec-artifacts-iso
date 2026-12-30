@@ -2,6 +2,9 @@
 id: US-001
 title: "Import an artifact with integrity verification"
 type: US
+safety_integrity_level: sil-4
+safety_integrity_level_assigned_by: Ada Example
+safety_integrity_level_rationale: The hazard analysis of the example asks for it.
 criticality: medium
 relationships:
   - target: "ix://agent-ix/example/StR-001"

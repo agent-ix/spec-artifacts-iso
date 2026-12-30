@@ -110,6 +110,18 @@ models:
         kind: frontmatter
         source: {key: software_safety_class_rationale}
         lossless: false
+      safetyIntegrityLevel:
+        kind: frontmatter
+        source: {key: safety_integrity_level}
+        lossless: false
+      safetyIntegrityLevelAssignedBy:
+        kind: frontmatter
+        source: {key: safety_integrity_level_assigned_by}
+        lossless: false
+      safetyIntegrityLevelRationale:
+        kind: frontmatter
+        source: {key: safety_integrity_level_rationale}
+        lossless: false
       externalSource:
         kind: frontmatter
         source: {key: external_source}
@@ -231,6 +243,18 @@ models:
         kind: frontmatter
         source: {key: software_safety_class_rationale}
         lossless: false
+      safetyIntegrityLevel:
+        kind: frontmatter
+        source: {key: safety_integrity_level}
+        lossless: false
+      safetyIntegrityLevelAssignedBy:
+        kind: frontmatter
+        source: {key: safety_integrity_level_assigned_by}
+        lossless: false
+      safetyIntegrityLevelRationale:
+        kind: frontmatter
+        source: {key: safety_integrity_level_rationale}
+        lossless: false
       object:
         kind: frontmatter
         source: {key: object}
@@ -336,6 +360,18 @@ models:
       softwareSafetyClassRationale:
         kind: frontmatter
         source: {key: software_safety_class_rationale}
+        lossless: false
+      safetyIntegrityLevel:
+        kind: frontmatter
+        source: {key: safety_integrity_level}
+        lossless: false
+      safetyIntegrityLevelAssignedBy:
+        kind: frontmatter
+        source: {key: safety_integrity_level_assigned_by}
+        lossless: false
+      safetyIntegrityLevelRationale:
+        kind: frontmatter
+        source: {key: safety_integrity_level_rationale}
         lossless: false
       object:
         kind: frontmatter
@@ -450,6 +486,18 @@ models:
       softwareSafetyClassRationale:
         kind: frontmatter
         source: {key: software_safety_class_rationale}
+        lossless: false
+      safetyIntegrityLevel:
+        kind: frontmatter
+        source: {key: safety_integrity_level}
+        lossless: false
+      safetyIntegrityLevelAssignedBy:
+        kind: frontmatter
+        source: {key: safety_integrity_level_assigned_by}
+        lossless: false
+      safetyIntegrityLevelRationale:
+        kind: frontmatter
+        source: {key: safety_integrity_level_rationale}
         lossless: false
       object:
         kind: frontmatter

@@ -1,0 +1,1 @@
+[StR] frontmatter: "safety_integrity_level_assigned_by" is a required property

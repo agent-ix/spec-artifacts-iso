@@ -1,0 +1,1 @@
+[NFR] frontmatter: "safety_integrity_level" is a required property
