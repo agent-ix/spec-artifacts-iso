@@ -6,6 +6,9 @@ criticality: medium
 software_safety_class: class-2
 software_safety_class_assigned_by: Ada Example
 software_safety_class_rationale: A stalled import delays a safety-relevant release.
+safety_integrity_level: sil-2
+safety_integrity_level_assigned_by: Ada Example
+safety_integrity_level_rationale: The hazard analysis of the example asks for it.
 quality_attribute: performance_efficiency
 relationships:
   - target: "ix://agent-ix/example/FR-001"

@@ -17,3 +17,4 @@ description: "Index of artifacts in this directory."
 * [FR-008: Requirement archetypes carry an optional enumerated criticality field](./FR-008-criticality-field.md)
 * [FR-009: Requirement archetypes carry an optional human-assigned software safety class with assigner and rationale, over a module-declared ordered vocabulary](./FR-009-software-safety-class-field.md)
 * [FR-010: Functional requirements preserve optional external source identity and snapshot metadata](./FR-010-external-source-metadata.md)
+* [FR-011: Requirement archetypes carry an optional human-assigned safety integrity level with assigner and rationale](./FR-011-safety-integrity-level-field.md)

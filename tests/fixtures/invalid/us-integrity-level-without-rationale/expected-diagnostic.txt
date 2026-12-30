@@ -1,0 +1,1 @@
+[US] frontmatter: "safety_integrity_level_rationale" is a required property

@@ -55,6 +55,35 @@
       "$ref": "https://schemas.agent-ix.org/agent-ix/spec-artifacts-iso/NonEmptyText.json",
       "description": "That person's reason for the class."
     },
+    "safetyIntegrityLevel": {
+      "anyOf": [
+        {
+          "type": "string",
+          "const": "sil-1"
+        },
+        {
+          "type": "string",
+          "const": "sil-2"
+        },
+        {
+          "type": "string",
+          "const": "sil-3"
+        },
+        {
+          "type": "string",
+          "const": "sil-4"
+        }
+      ],
+      "description": "Human-assigned safety integrity level, ordered lowest to highest integrity; never defaulted."
+    },
+    "safetyIntegrityLevelAssignedBy": {
+      "$ref": "https://schemas.agent-ix.org/agent-ix/spec-artifacts-iso/NonEmptyText.json",
+      "description": "Person who assigned the safety integrity level."
+    },
+    "safetyIntegrityLevelRationale": {
+      "$ref": "https://schemas.agent-ix.org/agent-ix/spec-artifacts-iso/NonEmptyText.json",
+      "description": "That person's reason for the level."
+    },
     "object": {
       "$ref": "https://schemas.agent-ix.org/agent-ix/spec-artifacts-iso/ObjectTypeName.json"
     },

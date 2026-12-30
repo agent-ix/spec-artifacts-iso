@@ -6,6 +6,9 @@ criticality: low
 software_safety_class: class-3
 software_safety_class_assigned_by: Ada Example
 software_safety_class_rationale: Tampering can injure the operator.
+safety_integrity_level: sil-3
+safety_integrity_level_assigned_by: Ada Example
+safety_integrity_level_rationale: The hazard analysis of the example asks for it.
 relationships:
   - target: "ix://agent-ix/example/FR-001"
     type: "satisfied_by"

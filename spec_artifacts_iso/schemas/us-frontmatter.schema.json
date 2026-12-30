@@ -45,6 +45,25 @@
       "type": "string",
       "minLength": 1
     },
+    "safety_integrity_level": {
+      "description": "Human-assigned safety integrity level; optional, never defaulted; ordered lowest to highest integrity",
+      "enum": [
+        "sil-1",
+        "sil-2",
+        "sil-3",
+        "sil-4"
+      ]
+    },
+    "safety_integrity_level_assigned_by": {
+      "description": "Person who assigned the safety integrity level",
+      "type": "string",
+      "minLength": 1
+    },
+    "safety_integrity_level_rationale": {
+      "description": "That person's reason for the level",
+      "type": "string",
+      "minLength": 1
+    },
     "object": {
       "type": "string"
     },
@@ -82,6 +101,16 @@
     ],
     "software_safety_class_rationale": [
       "software_safety_class"
+    ],
+    "safety_integrity_level": [
+      "safety_integrity_level_assigned_by",
+      "safety_integrity_level_rationale"
+    ],
+    "safety_integrity_level_assigned_by": [
+      "safety_integrity_level"
+    ],
+    "safety_integrity_level_rationale": [
+      "safety_integrity_level"
     ]
   }
 }

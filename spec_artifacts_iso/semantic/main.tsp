@@ -324,6 +324,12 @@ model FR {
   softwareSafetyClassAssignedBy?: NonEmptyText;
   /** That person's reason for the class. */
   softwareSafetyClassRationale?: NonEmptyText;
+  /** Human-assigned safety integrity level, ordered lowest to highest integrity; never defaulted. */
+  safetyIntegrityLevel?: "sil-1" | "sil-2" | "sil-3" | "sil-4";
+  /** Person who assigned the safety integrity level. */
+  safetyIntegrityLevelAssignedBy?: NonEmptyText;
+  /** That person's reason for the level. */
+  safetyIntegrityLevelRationale?: NonEmptyText;
   /** ALM source identity and source snapshot; distinct from local document provenance. */
   externalSource?: ExternalSource;
   object?: ObjectTypeName;
@@ -355,6 +361,12 @@ model NFR {
   softwareSafetyClassAssignedBy?: NonEmptyText;
   /** That person's reason for the class. */
   softwareSafetyClassRationale?: NonEmptyText;
+  /** Human-assigned safety integrity level, ordered lowest to highest integrity; never defaulted. */
+  safetyIntegrityLevel?: "sil-1" | "sil-2" | "sil-3" | "sil-4";
+  /** Person who assigned the safety integrity level. */
+  safetyIntegrityLevelAssignedBy?: NonEmptyText;
+  /** That person's reason for the level. */
+  safetyIntegrityLevelRationale?: NonEmptyText;
   object?: ObjectTypeName;
   status?: ArtifactStatus;
   relationships: Relationship[];
@@ -382,6 +394,12 @@ model StR {
   softwareSafetyClassAssignedBy?: NonEmptyText;
   /** That person's reason for the class. */
   softwareSafetyClassRationale?: NonEmptyText;
+  /** Human-assigned safety integrity level, ordered lowest to highest integrity; never defaulted. */
+  safetyIntegrityLevel?: "sil-1" | "sil-2" | "sil-3" | "sil-4";
+  /** Person who assigned the safety integrity level. */
+  safetyIntegrityLevelAssignedBy?: NonEmptyText;
+  /** That person's reason for the level. */
+  safetyIntegrityLevelRationale?: NonEmptyText;
   object?: ObjectTypeName;
   status?: ArtifactStatus;
   relationships: Relationship[];
@@ -411,6 +429,12 @@ model US {
   softwareSafetyClassAssignedBy?: NonEmptyText;
   /** That person's reason for the class. */
   softwareSafetyClassRationale?: NonEmptyText;
+  /** Human-assigned safety integrity level, ordered lowest to highest integrity; never defaulted. */
+  safetyIntegrityLevel?: "sil-1" | "sil-2" | "sil-3" | "sil-4";
+  /** Person who assigned the safety integrity level. */
+  safetyIntegrityLevelAssignedBy?: NonEmptyText;
+  /** That person's reason for the level. */
+  safetyIntegrityLevelRationale?: NonEmptyText;
   object?: ObjectTypeName;
   status?: ArtifactStatus;
   relationships: Relationship[];

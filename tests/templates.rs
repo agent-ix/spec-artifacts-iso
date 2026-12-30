@@ -103,7 +103,7 @@ fn the_master_template_validates_for_each_component_type() {
     let _ = fs::remove_dir_all(&dir);
 }
 
-/// Implements: FR-009-AC-12 (TC-077).
+/// Implements: FR-009-AC-12, FR-011-AC-4 (TC-077, TC-092).
 #[test]
 fn no_template_assigns_a_software_safety_class() {
     for path in templates() {
@@ -111,6 +111,11 @@ fn no_template_assigns_a_software_safety_class() {
         assert!(
             !text.contains("software_safety_class"),
             "{} assigns a software safety class",
+            path.display()
+        );
+        assert!(
+            !text.contains("safety_integrity_level"),
+            "{} assigns a safety integrity level",
             path.display()
         );
     }

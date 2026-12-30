@@ -108,6 +108,12 @@ Method` rows — so NFR rows trace to `NFR-001 (metric n)` (SR-003 FND-006).
 | FR-010 | FR-010-AC-2, FR-010-AC-3 | TC-087 | 🚧 Pending |
 | FR-010 | FR-010-AC-4 | TC-089 | 🚧 Pending |
 | FR-010 | FR-010-AC-5 | TC-088 | 🚧 Pending |
+| FR-011 | FR-011-AC-1 | TC-090 | ✅ Complete |
+| FR-011 | FR-011-AC-2 | TC-091 | ✅ Complete |
+| FR-011 | FR-011-AC-3 | TC-091 | ✅ Complete |
+| FR-011 | FR-011-AC-4 | TC-092 | ✅ Complete |
+| FR-011 | FR-011-AC-5 | TC-093 | ✅ Complete |
+| FR-011 | FR-011-AC-6 | TC-093 | ✅ Complete |
 
 ### Non-Functional Requirement Coverage
 
@@ -179,6 +185,10 @@ Method` rows — so NFR rows trace to `NFR-001 (metric n)` (SR-003 FND-006).
 | TC-087 | `FR.json` carries the separate optional `ExternalSource` model and `mappings.yaml` maps `external_source` without changing local provenance (`fr_external_source_has_a_separate_semantic_property_and_mapping`) | Unit | P0 | FR-010-AC-2, FR-010-AC-3 | 🚧 Pending |
 | TC-088 | A complete source object validates while missing revision, unknown field, invalid digest, invalid timestamp, impossible date, invalid leap day and leap-second value are rejected; a real leap day is accepted (`external_source_frontmatter_is_optional_and_schema_checked`) | Integration | P1 | FR-010-AC-5 | 🚧 Pending |
 | TC-089 | The declarative FR mapping keeps optional external source metadata separate from the local provenance mapping and its byte digest source (`external_source_mapping_is_distinct_from_local_provenance_mapping`) | Unit | P1 | FR-010-AC-4 | 🚧 Pending |
+| TC-090 | The four frontmatter schemas declare the optional integrity level with its assigner and rationale, ordered, without a default and required together (`criticality_and_safety_class_are_optional_enumerations_with_no_default`) | Unit | P1 | FR-011-AC-1 | ✅ |
+| TC-091 | The valid corpus states a level for each archetype, and the `*-integrity-level-*` invalid cases are refused with the field named | Integration | P1 | FR-011-AC-2, FR-011-AC-3 | ✅ |
+| TC-092 | No template carries the level (`no_template_assigns_a_software_safety_class`) | Unit | P1 | FR-011-AC-4 | ✅ |
+| TC-093 | The record schemas, the mappings and the manifest carry the level (`the_integrity_level_reaches_the_records_and_is_carried_like_the_class`) | Unit | P1 | FR-011-AC-5, FR-011-AC-6 | ✅ |
 | TC-056 | Two consecutive `make schemas` runs on one tree produce byte-identical bundles for every emitted file (NFR-001 metric 1) | Property | P1 | NFR-001 (metric 1) | ✅ |
 | TC-057 | After dependency installation, `make verify-offline` requires a network namespace, runs `make schemas-check` and `make test` without network access, and propagates failures | Demonstration | P2 | NFR-001 (metric 2) | 🚧 Pending isolated run |
 | TC-058 | `make schemas-check` completes within 30 s on the reference machine (NFR-001 metric 3) | Benchmark | P3 | NFR-001 (metric 3) | ✅ |

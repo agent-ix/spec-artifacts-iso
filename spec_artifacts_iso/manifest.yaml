@@ -963,6 +963,9 @@ traceability:
   - name: software_safety_class
     key: software_safety_class
     from: [StR, US, FR, NFR]
+  - name: safety_integrity_level
+    key: safety_integrity_level
+    from: [StR, US, FR, NFR]
   vocabulary_coverage:
   - name: quality-characteristics
     from: NFR

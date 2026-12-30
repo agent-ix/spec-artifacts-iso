@@ -1,0 +1,1 @@
+[FR] frontmatter: "" is shorter than 1 character (at safety_integrity_level_assigned_by)
